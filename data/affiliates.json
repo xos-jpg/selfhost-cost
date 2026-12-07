@@ -15,8 +15,8 @@
     "tier": "Tier A (Up to $100 CPA, PayPal)"
   },
   "railway": {
-    "url": "https://railway.com/pricing",
-    "isAffiliate": false,
+    "url": "https://railway.com?referralCode=pGru0h",
+    "isAffiliate": true,
     "ctaLabel": "Launch Zero-SSH →",
     "signupPortal": "https://docs.railway.com/reference/affiliate-program",
     "tier": "Tier A (15% recurring 12 mo)"
