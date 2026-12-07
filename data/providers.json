@@ -8,7 +8,7 @@
       "accent": "#d50c2d",
       "type": "VPS",
       "setupEffort": "Docker / SSH",
-      "perk": "Lowest $/GB RAM • 20 TB EU traffic",
+      "perk": "Lowest $/GB RAM \u2022 20 TB EU traffic",
       "billingModel": "Hourly / Monthly",
       "regions": "EU, US, Singapore",
       "bestFor": "Lowest price-per-GB RAM & massive bandwidth",
@@ -23,9 +23,33 @@
       ],
       "pricingSource": "curated_baseline_or_api",
       "plans": [
-        { "id": "cx22", "name": "CX22", "vcpu": 2, "ramGb": 4, "storageGb": 40, "bandwidthTb": 20, "priceMonthly": 4.35 },
-        { "id": "cx32", "name": "CX32", "vcpu": 4, "ramGb": 8, "storageGb": 80, "bandwidthTb": 20, "priceMonthly": 7.59 },
-        { "id": "cx42", "name": "CX42", "vcpu": 8, "ramGb": 16, "storageGb": 160, "bandwidthTb": 20, "priceMonthly": 17.99 }
+        {
+          "id": "cx22",
+          "name": "CX22",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 40,
+          "bandwidthTb": 20,
+          "priceMonthly": 4.35
+        },
+        {
+          "id": "cx32",
+          "name": "CX32",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 80,
+          "bandwidthTb": 20,
+          "priceMonthly": 7.59
+        },
+        {
+          "id": "cx42",
+          "name": "CX42",
+          "vcpu": 8,
+          "ramGb": 16,
+          "storageGb": 160,
+          "bandwidthTb": 20,
+          "priceMonthly": 17.99
+        }
       ]
     },
     {
@@ -50,9 +74,36 @@
       ],
       "pricingSource": "curated_baseline",
       "plans": [
-        { "id": "kvm1", "name": "KVM 1", "vcpu": 1, "ramGb": 4, "storageGb": 50, "bandwidthTb": 4, "priceMonthly": 4.99, "note": "Intro term rate" },
-        { "id": "kvm2", "name": "KVM 2", "vcpu": 2, "ramGb": 8, "storageGb": 100, "bandwidthTb": 8, "priceMonthly": 6.99, "note": "Intro term rate" },
-        { "id": "kvm4", "name": "KVM 4", "vcpu": 4, "ramGb": 16, "storageGb": 200, "bandwidthTb": 16, "priceMonthly": 9.99, "note": "Intro term rate" }
+        {
+          "id": "kvm1",
+          "name": "KVM 1",
+          "vcpu": 1,
+          "ramGb": 4,
+          "storageGb": 50,
+          "bandwidthTb": 4,
+          "priceMonthly": 4.99,
+          "note": "Intro term rate"
+        },
+        {
+          "id": "kvm2",
+          "name": "KVM 2",
+          "vcpu": 2,
+          "ramGb": 8,
+          "storageGb": 100,
+          "bandwidthTb": 8,
+          "priceMonthly": 6.99,
+          "note": "Intro term rate"
+        },
+        {
+          "id": "kvm4",
+          "name": "KVM 4",
+          "vcpu": 4,
+          "ramGb": 16,
+          "storageGb": 200,
+          "bandwidthTb": 16,
+          "priceMonthly": 9.99,
+          "note": "Intro term rate"
+        }
       ]
     },
     {
@@ -62,7 +113,7 @@
       "accent": "#0055a4",
       "type": "VPS",
       "setupEffort": "Docker / SSH",
-      "perk": "8-24 GB RAM • 32 TB traffic",
+      "perk": "8-24 GB RAM \u2022 32 TB traffic",
       "billingModel": "Monthly",
       "regions": "EU, US, Singapore, Japan, AU",
       "bestFor": "Maximum RAM & NVMe for heavy stacks (Supabase, Dify)",
@@ -77,9 +128,33 @@
       ],
       "pricingSource": "curated_baseline",
       "plans": [
-        { "id": "vps10", "name": "Cloud VPS 10", "vcpu": 4, "ramGb": 8, "storageGb": 75, "bandwidthTb": 32, "priceMonthly": 4.95 },
-        { "id": "vps20", "name": "Cloud VPS 20", "vcpu": 6, "ramGb": 12, "storageGb": 100, "bandwidthTb": 32, "priceMonthly": 7.95 },
-        { "id": "vps30", "name": "Cloud VPS 30", "vcpu": 8, "ramGb": 24, "storageGb": 200, "bandwidthTb": 32, "priceMonthly": 14.95 }
+        {
+          "id": "vps10",
+          "name": "Cloud VPS 10",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 75,
+          "bandwidthTb": 32,
+          "priceMonthly": 4.95
+        },
+        {
+          "id": "vps20",
+          "name": "Cloud VPS 20",
+          "vcpu": 6,
+          "ramGb": 12,
+          "storageGb": 100,
+          "bandwidthTb": 32,
+          "priceMonthly": 7.95
+        },
+        {
+          "id": "vps30",
+          "name": "Cloud VPS 30",
+          "vcpu": 8,
+          "ramGb": 24,
+          "storageGb": 200,
+          "bandwidthTb": 32,
+          "priceMonthly": 14.95
+        }
       ]
     },
     {
@@ -89,7 +164,7 @@
       "accent": "#00b050",
       "type": "VPS",
       "setupEffort": "1-Click Marketplace",
-      "perk": "Enterprise Akamai edge • Free DDoS",
+      "perk": "Enterprise Akamai edge \u2022 Free DDoS",
       "billingModel": "Hourly / Monthly",
       "regions": "25+ Global (incl. SG, JP, US, EU)",
       "bestFor": "Predictable hourly billing & transparent public pricing API",
@@ -104,10 +179,42 @@
       ],
       "pricingSource": "linode_public_api_live",
       "plans": [
-        { "id": "g6-nanode-1", "name": "Nanode 1GB", "vcpu": 1, "ramGb": 1, "storageGb": 25, "bandwidthTb": 1, "priceMonthly": 5.0 },
-        { "id": "g6-standard-1", "name": "Linode 2GB", "vcpu": 1, "ramGb": 2, "storageGb": 50, "bandwidthTb": 2, "priceMonthly": 12.0 },
-        { "id": "g6-standard-2", "name": "Linode 4GB", "vcpu": 2, "ramGb": 4, "storageGb": 80, "bandwidthTb": 4, "priceMonthly": 24.0 },
-        { "id": "g6-standard-4", "name": "Linode 8GB", "vcpu": 4, "ramGb": 8, "storageGb": 160, "bandwidthTb": 5, "priceMonthly": 48.0 }
+        {
+          "id": "g6-nanode-1",
+          "name": "Nanode 1GB",
+          "vcpu": 1,
+          "ramGb": 1,
+          "storageGb": 25,
+          "bandwidthTb": 1,
+          "priceMonthly": 5.0
+        },
+        {
+          "id": "g6-standard-1",
+          "name": "Linode 2GB",
+          "vcpu": 1,
+          "ramGb": 2,
+          "storageGb": 50,
+          "bandwidthTb": 2,
+          "priceMonthly": 12.0
+        },
+        {
+          "id": "g6-standard-2",
+          "name": "Linode 4GB",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 80,
+          "bandwidthTb": 4,
+          "priceMonthly": 24.0
+        },
+        {
+          "id": "g6-standard-4",
+          "name": "Linode 8GB",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 160,
+          "bandwidthTb": 5,
+          "priceMonthly": 48.0
+        }
       ]
     },
     {
@@ -117,7 +224,7 @@
       "accent": "#007bfc",
       "type": "VPS",
       "setupEffort": "1-Click Marketplace",
-      "perk": "32 global locations • Hourly NVMe",
+      "perk": "32 global locations \u2022 Hourly NVMe",
       "billingModel": "Hourly / Monthly",
       "regions": "32 Global Locations (SG, JP, KR, US, EU)",
       "bestFor": "Widest global datacenter footprint & fast NVMe",
@@ -132,10 +239,42 @@
       ],
       "pricingSource": "curated_baseline_or_api",
       "plans": [
-        { "id": "vc2-1c-1gb", "name": "Cloud 1GB", "vcpu": 1, "ramGb": 1, "storageGb": 25, "bandwidthTb": 1, "priceMonthly": 6.0 },
-        { "id": "vc2-1c-2gb", "name": "Cloud 2GB", "vcpu": 1, "ramGb": 2, "storageGb": 55, "bandwidthTb": 2, "priceMonthly": 12.0 },
-        { "id": "vc2-2c-4gb", "name": "Cloud 4GB", "vcpu": 2, "ramGb": 4, "storageGb": 80, "bandwidthTb": 3, "priceMonthly": 24.0 },
-        { "id": "vc2-4c-8gb", "name": "Cloud 8GB", "vcpu": 4, "ramGb": 8, "storageGb": 160, "bandwidthTb": 4, "priceMonthly": 48.0 }
+        {
+          "id": "vc2-1c-1gb",
+          "name": "Cloud 1GB",
+          "vcpu": 1,
+          "ramGb": 1,
+          "storageGb": 25,
+          "bandwidthTb": 1,
+          "priceMonthly": 6.0
+        },
+        {
+          "id": "vc2-1c-2gb",
+          "name": "Cloud 2GB",
+          "vcpu": 1,
+          "ramGb": 2,
+          "storageGb": 55,
+          "bandwidthTb": 2,
+          "priceMonthly": 12.0
+        },
+        {
+          "id": "vc2-2c-4gb",
+          "name": "Cloud 4GB",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 80,
+          "bandwidthTb": 3,
+          "priceMonthly": 24.0
+        },
+        {
+          "id": "vc2-4c-8gb",
+          "name": "Cloud 8GB",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 160,
+          "bandwidthTb": 4,
+          "priceMonthly": 48.0
+        }
       ]
     },
     {
@@ -145,7 +284,7 @@
       "accent": "#0080ff",
       "type": "VPS",
       "setupEffort": "1-Click Marketplace",
-      "perk": "Best dev UX • Managed DB add-ons",
+      "perk": "Best dev UX \u2022 Managed DB add-ons",
       "billingModel": "Hourly / Monthly",
       "regions": "US, EU, Singapore, Sydney, India",
       "bestFor": "Best developer UX, tutorials, & managed DB ecosystem",
@@ -160,10 +299,42 @@
       ],
       "pricingSource": "curated_baseline_or_api",
       "plans": [
-        { "id": "s-1vcpu-1gb", "name": "Basic 1GB", "vcpu": 1, "ramGb": 1, "storageGb": 25, "bandwidthTb": 1, "priceMonthly": 6.0 },
-        { "id": "s-1vcpu-2gb", "name": "Basic 2GB", "vcpu": 1, "ramGb": 2, "storageGb": 50, "bandwidthTb": 2, "priceMonthly": 12.0 },
-        { "id": "s-2vcpu-4gb", "name": "Basic 4GB", "vcpu": 2, "ramGb": 4, "storageGb": 80, "bandwidthTb": 4, "priceMonthly": 24.0 },
-        { "id": "s-4vcpu-8gb", "name": "Basic 8GB", "vcpu": 4, "ramGb": 8, "storageGb": 160, "bandwidthTb": 5, "priceMonthly": 48.0 }
+        {
+          "id": "s-1vcpu-1gb",
+          "name": "Basic 1GB",
+          "vcpu": 1,
+          "ramGb": 1,
+          "storageGb": 25,
+          "bandwidthTb": 1,
+          "priceMonthly": 6.0
+        },
+        {
+          "id": "s-1vcpu-2gb",
+          "name": "Basic 2GB",
+          "vcpu": 1,
+          "ramGb": 2,
+          "storageGb": 50,
+          "bandwidthTb": 2,
+          "priceMonthly": 12.0
+        },
+        {
+          "id": "s-2vcpu-4gb",
+          "name": "Basic 4GB",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 80,
+          "bandwidthTb": 4,
+          "priceMonthly": 24.0
+        },
+        {
+          "id": "s-4vcpu-8gb",
+          "name": "Basic 8GB",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 160,
+          "bandwidthTb": 5,
+          "priceMonthly": 48.0
+        }
       ]
     },
     {
@@ -173,12 +344,12 @@
       "accent": "#8b5cf6",
       "type": "Managed PaaS",
       "setupEffort": "Zero-SSH PaaS",
-      "perk": "60-sec deploy • Auto HTTPS • No Linux",
+      "perk": "60-sec deploy \u2022 Auto HTTPS \u2022 No Linux",
       "billingModel": "Usage-Based (Per Second)",
       "regions": "US, EU, Singapore",
       "bestFor": "Zero-DevOps 1-click deploys without SSH or server patching",
       "pros": [
-        "Zero Linux/Docker maintenance — deploy n8n or Postgres in 60 seconds",
+        "Zero Linux/Docker maintenance \u2014 deploy n8n or Postgres in 60 seconds",
         "Pay only for actual RAM/CPU seconds consumed",
         "Built-in HTTPS, GitHub auto-deploys, and observability"
       ],
@@ -188,8 +359,26 @@
       ],
       "pricingSource": "curated_baseline",
       "plans": [
-        { "id": "hobby", "name": "Hobby (Usage)", "vcpu": 8, "ramGb": 8, "storageGb": 5, "bandwidthTb": 1, "priceMonthly": 5.0, "note": "$5/mo incl. usage" },
-        { "id": "pro", "name": "Pro (Usage)", "vcpu": 32, "ramGb": 32, "storageGb": 50, "bandwidthTb": 5, "priceMonthly": 20.0, "note": "$20/mo incl. usage" }
+        {
+          "id": "hobby",
+          "name": "Hobby (Usage)",
+          "vcpu": 8,
+          "ramGb": 8,
+          "storageGb": 5,
+          "bandwidthTb": 1,
+          "priceMonthly": 5.0,
+          "note": "$5/mo incl. usage"
+        },
+        {
+          "id": "pro",
+          "name": "Pro (Usage)",
+          "vcpu": 32,
+          "ramGb": 32,
+          "storageGb": 50,
+          "bandwidthTb": 5,
+          "priceMonthly": 20.0,
+          "note": "$20/mo incl. usage"
+        }
       ]
     }
   ]
