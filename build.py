@@ -26,6 +26,7 @@ DIST_DIR = ROOT / "dist"
 
 SITE_NAME = "SelfHostCost"
 SITE_URL = os.environ.get("SITE_URL", "https://selfhost-cost.pages.dev").rstrip("/")
+GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
 
 
 def esc(value: Any) -> str:
@@ -49,6 +50,11 @@ def render_layout(
     extra_head: str = "",
 ) -> str:
     canonical = f"{SITE_URL}{canonical_path}"
+    gsc_meta = (
+        f'<meta name="google-site-verification" content="{esc(GOOGLE_SITE_VERIFICATION)}" />'
+        if GOOGLE_SITE_VERIFICATION
+        else ""
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -61,6 +67,7 @@ def render_layout(
   <meta property="og:description" content="{esc(description)}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{esc(canonical)}" />
+  {gsc_meta}
   <link rel="stylesheet" href="/assets/styles.css" />
   {extra_head}
 </head>
@@ -99,6 +106,7 @@ def render_layout(
       </div>
     </div>
   </footer>
+  <script src="/assets/calculator.js" defer></script>
 </body>
 </html>
 """
@@ -134,8 +142,10 @@ def build_index(
 
     app_cards = "\n".join(
         f"""<a class="link-card" href="/host/{esc(a['slug'])}/">
-          <h3>Best VPS for {esc(a['name'])}</h3>
-          <p>{esc(a['summary'])}</p>
+          <div>
+            <h3>Best VPS for {esc(a['name'])}</h3>
+            <p>{esc(a['summary'])}</p>
+          </div>
           <div class="link-meta">Rec: {esc(a['recRamGb'])} GB RAM &middot; {esc(a['latestVersion'])}</div>
         </a>"""
         for a in apps
@@ -144,8 +154,10 @@ def build_index(
     pairs = list(itertools.combinations(providers, 2))[:12]
     compare_cards = "\n".join(
         f"""<a class="link-card" href="/compare/{esc(a['id'])}-vs-{esc(b['id'])}/">
-          <h3>{esc(a['name'])} vs {esc(b['name'])}</h3>
-          <p>{esc(a['bestFor'])} vs {esc(b['bestFor'])}.</p>
+          <div>
+            <h3>{esc(a['name'])} vs {esc(b['name'])}</h3>
+            <p>{esc(a['bestFor'])} vs {esc(b['bestFor'])}.</p>
+          </div>
           <div class="link-meta">From ${min(p['priceMonthly'] for p in a['plans']):.2f}/mo vs ${min(p['priceMonthly'] for p in b['plans']):.2f}/mo</div>
         </a>"""
         for a, b in pairs
@@ -170,21 +182,22 @@ def build_index(
 
     body = f"""
     <section class="hero">
-      <h1>Cheapest VPS &amp; Cloud Stack for Self-Hosting</h1>
-      <p>Pick the self-hosted apps you want to run—like <strong>n8n, Coolify, Dokploy, Open WebUI, or Supabase</strong>—and instantly compare the lowest-cost qualifying VPS &amp; PaaS plans. Updated automatically from public APIs and GitHub releases.</p>
+      <div class="eyebrow">&#9679; Auto-Synced Daily &middot; {esc(last_verified)}</div>
+      <h1>Cut Your SaaS Bill by Self-Hosting on the Right VPS</h1>
+      <p>Select the open-source apps you want to run—like <strong>n8n, Coolify, Dokploy, Open WebUI, or Supabase</strong>—to see exact RAM sizing, annual savings vs cloud SaaS, and the best-value hosts in seconds.</p>
       <div class="meta-pills">
         <span class="pill">Providers: <strong>{len(providers)}</strong></span>
         <span class="pill">Tracked Apps: <strong>{len(apps)}</strong></span>
-        <span class="pill">Last Synced: <strong>{esc(last_verified)}</strong></span>
-        <span class="pill">100% Static &middot; No Cookies</span>
+        <span class="pill">GitHub &amp; Public API Synced</span>
+        <span class="pill">Zero Cookies</span>
       </div>
     </section>
 
     <section class="section" id="calculator">
       <div class="card calc-grid">
         <div>
-          <h2 class="section-title" style="margin-bottom:4px;">1. Select Your Self-Hosted Stack</h2>
-          <div style="font-size:0.86rem;color:var(--muted);">Click apps to auto-calculate recommended RAM (+0.5 GB OS buffer), vCPU, and SSD—or adjust sliders manually.</div>
+          <h2 class="section-title" style="margin-bottom:4px;">1. Pick Your Self-Hosted Stack</h2>
+          <div class="section-sub">Click one or more apps to auto-size RAM (+0.5 GB OS buffer), vCPU, and SSD—or tune the sliders below.</div>
           <div class="chip-grid" id="app-chips"></div>
         </div>
         <div class="controls-row">
@@ -205,25 +218,30 @@ def build_index(
             <select id="provider-type">
               <option value="all">All (VPS + Managed PaaS)</option>
               <option value="VPS">Self-Managed VPS Only</option>
-              <option value="Managed PaaS">Zero-DevOps Managed PaaS</option>
+              <option value="Managed PaaS">Zero-SSH Managed PaaS</option>
             </select>
           </div>
         </div>
       </div>
 
-      <div class="summary-strip" id="calc-summary">Loading calculator...</div>
+      <div class="savings-banner" id="savings-banner">Calculating savings...</div>
+      <div class="verdict-grid" id="verdict-cards"></div>
 
+      <div class="section-header" style="margin-top:8px;">
+        <h2 class="section-title">Full Qualifying Plan Matrix</h2>
+        <span class="section-sub">Sorted strictly by lowest qualifying monthly entry</span>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Provider</th>
-              <th>Qualifying Plan</th>
-              <th>RAM</th>
-              <th>vCPU</th>
+              <th>Plan</th>
+              <th>RAM / CPU</th>
               <th>Disk / Traffic</th>
+              <th>Setup</th>
               <th>Est. Price</th>
-              <th>Link</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="results-body"></tbody>
@@ -232,12 +250,18 @@ def build_index(
     </section>
 
     <section class="section" id="apps">
-      <h2 class="section-title">App-Specific Self-Hosting Guides</h2>
+      <div class="section-header">
+        <h2 class="section-title">App-Specific Hosting &amp; Deploy Guides</h2>
+        <span class="section-sub">Includes sizing specs, savings &amp; copy-paste quickstart commands</span>
+      </div>
       <div class="grid-cards">{app_cards}</div>
     </section>
 
     <section class="section" id="comparisons">
-      <h2 class="section-title">Head-to-Head Provider Comparisons</h2>
+      <div class="section-header">
+        <h2 class="section-title">Head-to-Head Provider Comparisons</h2>
+        <span class="section-sub">Objective $/GB RAM, billing models &amp; tradeoffs</span>
+      </div>
       <div class="grid-cards">{compare_cards}</div>
     </section>
 
@@ -250,7 +274,6 @@ def build_index(
     </section>
 
     <script id="catalog-data" type="application/json">{catalog_json}</script>
-    <script src="/assets/calculator.js" defer></script>
     """
     return render_layout(
         title=f"{SITE_NAME} — Cheapest VPS & Cloud Calculator for Self-Hosting (n8n, Coolify, Open WebUI)",
@@ -273,22 +296,51 @@ def build_app_page(
         plan = cheapest_plan_for(prov, app["recRamGb"], app["minVcpu"], app["minStorageGb"])
         if not plan:
             continue
-        aff = affiliates.get(prov["id"], {"url": "#", "ctaLabel": "View Plan"})
+        aff = affiliates.get(prov["id"], {"url": "#", "ctaLabel": "View Plan →"})
         rows.append((plan["priceMonthly"], prov, plan, aff))
     rows.sort(key=lambda x: x[0])
+
+    lowest_price = rows[0][0] if rows else 0.0
+    saas_ref = float(app.get("saasRefMonthly") or 0)
+    saas_name = app.get("saasRefName") or "Managed Cloud"
+    savings_html = ""
+    if saas_ref > lowest_price and lowest_price > 0:
+        annual_save = round((saas_ref - lowest_price) * 12)
+        savings_html = f"""
+        <div class="savings-banner">
+          <div>
+            <strong>Why self-host {esc(app['name'])}?</strong><br />
+            <span style="font-size:0.86rem;color:var(--muted);">{esc(saas_name)} starts around ~${saas_ref:.0f}/mo vs self-hosting from ${lowest_price:.2f}/mo.</span>
+          </div>
+          <div class="savings-amount">Save ~${annual_save:,}/year</div>
+        </div>
+        """
+
+    quickstart = app.get("quickstartCmd") or ""
+    quickstart_html = ""
+    if quickstart:
+        quickstart_html = f"""
+        <div class="code-box">
+          <div class="code-bar">
+            <span>Quickstart Command ({esc(app['deployMethod'])})</span>
+            <button type="button" class="copy-btn" data-copy-target="qs-cmd">Copy</button>
+          </div>
+          <pre id="qs-cmd">{esc(quickstart)}</pre>
+        </div>
+        """
 
     tr_html = "\n".join(
         f"""<tr>
           <td>
             <div class="prov-cell">
               <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
-              <div><strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ''}<div style="font-size:0.78rem;color:var(--muted)">{esc(prov['type'])} &middot; {esc(prov['regions'])}</div></div>
+              <div><strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-easy">1-Click Setup</span>' if prov.get('setupEffort') == '1-Click Template' else '')}<div style="font-size:0.78rem;color:var(--muted)">{esc(prov.get('perk') or prov['regions'])}</div></div>
             </div>
           </td>
           <td class="mono">{esc(plan['name'])}</td>
-          <td class="mono">{esc(plan['ramGb'])} GB</td>
-          <td class="mono">{esc(plan['vcpu'])} vCPU</td>
+          <td class="mono">{esc(plan['ramGb'])} GB / {esc(plan['vcpu'])} vCPU</td>
           <td class="mono">{esc(plan['storageGb'])} GB / {esc(plan['bandwidthTb'])} TB</td>
+          <td style="font-size:0.82rem;color:var(--muted)">{esc(prov.get('setupEffort') or prov['type'])}</td>
           <td class="price">${plan['priceMonthly']:.2f}/mo</td>
           <td><a class="cta-btn" href="{esc(aff['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
         </tr>"""
@@ -298,23 +350,26 @@ def build_app_page(
     stars_str = f"{app['stars']:,} stars" if app.get("stars") else "Open Source"
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 8px;"><a href="/">&larr; Back to Stack Calculator</a></p>
+      <p style="margin:0 0 10px;"><a href="/">&larr; Back to Stack Calculator</a></p>
+      <div class="eyebrow">Latest Release: {esc(app['latestVersion'])} &middot; {esc(stars_str)}</div>
       <h1>Cheapest VPS to Self-Host {esc(app['name'])} (2026)</h1>
       <p>{esc(app['summary'])}</p>
       <div class="meta-pills">
-        <span class="pill">Latest Release: <strong>{esc(app['latestVersion'])}</strong></span>
-        <span class="pill">Released: <strong>{esc(app['releasedAt'])}</strong></span>
-        <span class="pill">GitHub: <strong>{esc(stars_str)}</strong></span>
+        <span class="pill">Minimum: <strong>{esc(app['minRamGb'])} GB RAM</strong></span>
         <span class="pill">Recommended: <strong>{esc(app['recRamGb'])} GB RAM / {esc(app['minVcpu'])} vCPU</strong></span>
+        <span class="pill">Storage: <strong>{esc(app['minStorageGb'])} GB SSD</strong></span>
+        <span class="pill">Released: <strong>{esc(app['releasedAt'])}</strong></span>
       </div>
     </section>
 
     <section class="section">
-      <div class="card" style="margin-bottom:18px;">
-        <h2 class="section-title" style="margin-bottom:8px;">Sizing Guidance for {esc(app['name'])}</h2>
+      {savings_html}
+      <div class="card" style="margin-bottom:22px;">
+        <h2 class="section-title" style="margin-bottom:8px;">Sizing &amp; 5-Minute Setup for {esc(app['name'])}</h2>
         <p style="margin:0;color:var(--muted);">{esc(app['sizingNotes'])}</p>
-        <p style="margin:10px 0 0;font-size:0.86rem;color:var(--muted);">
-          <strong>Minimum:</strong> {esc(app['minRamGb'])} GB RAM &middot; <strong>Recommended:</strong> {esc(app['recRamGb'])} GB RAM, {esc(app['minStorageGb'])} GB SSD &middot; <strong>Deploy:</strong> {esc(app['deployMethod'])} &middot; <a href="{esc(app['releaseUrl'])}" target="_blank" rel="noopener noreferrer">Official GitHub Releases &nearr;</a>
+        {quickstart_html}
+        <p style="margin:12px 0 0;font-size:0.84rem;color:var(--muted);">
+          Always check official docs before production deploys &middot; <a href="{esc(app['releaseUrl'])}" target="_blank" rel="noopener noreferrer">Official GitHub Releases &nearr;</a>
         </p>
       </div>
 
@@ -325,11 +380,11 @@ def build_app_page(
             <tr>
               <th>Provider</th>
               <th>Plan</th>
-              <th>RAM</th>
-              <th>vCPU</th>
+              <th>RAM / CPU</th>
               <th>Disk / Traffic</th>
+              <th>Setup</th>
               <th>Est. Price</th>
-              <th>Link</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>{tr_html}</tbody>
@@ -338,8 +393,8 @@ def build_app_page(
     </section>
     """
     return render_layout(
-        title=f"Cheapest VPS for {app['name']} — Specs & Live Pricing ({SITE_NAME})",
-        description=f"Compare the cheapest VPS and PaaS plans to self-host {app['name']} ({app['latestVersion']}). Recommended {app['recRamGb']} GB RAM & {app['minVcpu']} vCPU.",
+        title=f"Cheapest VPS for {app['name']} — Specs, Savings & Live Pricing ({SITE_NAME})",
+        description=f"Compare the cheapest VPS and PaaS plans to self-host {app['name']} ({app['latestVersion']}). Recommended {app['recRamGb']} GB RAM, annual savings, and quickstart command.",
         canonical_path=f"/host/{app['slug']}/",
         body_html=body,
         last_verified=last_verified,
@@ -352,8 +407,8 @@ def build_compare_page(
     affiliates: dict[str, Any],
     last_verified: str,
 ) -> str:
-    aff_a = affiliates.get(a["id"], {"url": "#", "ctaLabel": f"Visit {a['name']}"})
-    aff_b = affiliates.get(b["id"], {"url": "#", "ctaLabel": f"Visit {b['name']}"})
+    aff_a = affiliates.get(a["id"], {"url": "#", "ctaLabel": f"Visit {a['name']} →"})
+    aff_b = affiliates.get(b["id"], {"url": "#", "ctaLabel": f"Visit {b['name']} →"})
 
     min_a = min(p["priceMonthly"] for p in a["plans"])
     min_b = min(p["priceMonthly"] for p in b["plans"])
@@ -369,13 +424,14 @@ def build_compare_page(
 
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 8px;"><a href="/">&larr; Back to Stack Calculator</a></p>
+      <p style="margin:0 0 10px;"><a href="/">&larr; Back to Stack Calculator</a></p>
+      <div class="eyebrow">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} for Self-Hosting</h1>
-      <p>Side-by-side comparison of entry pricing, price per GB of RAM, global regions, and billing models. <strong>{esc(cheaper_ram)}</strong> currently offers the lower price per GB of RAM.</p>
+      <p>Side-by-side comparison of entry pricing, price per GB of RAM, setup effort, and regions. <strong>{esc(cheaper_ram)}</strong> currently delivers the lower price per GB of RAM.</p>
     </section>
 
     <section class="section">
-      <div class="table-wrap" style="margin-bottom:20px;">
+      <div class="table-wrap" style="margin-bottom:22px;">
         <table>
           <thead>
             <tr>
@@ -385,12 +441,12 @@ def build_compare_page(
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>Category</strong></td><td>{esc(a['type'])}</td><td>{esc(b['type'])}</td></tr>
+            <tr><td><strong>Setup Experience</strong></td><td>{esc(a.get('setupEffort') or a['type'])}</td><td>{esc(b.get('setupEffort') or b['type'])}</td></tr>
+            <tr><td><strong>Highlight</strong></td><td>{esc(a.get('perk') or a['bestFor'])}</td><td>{esc(b.get('perk') or b['bestFor'])}</td></tr>
             <tr><td><strong>Billing Model</strong></td><td>{esc(a['billingModel'])}</td><td>{esc(b['billingModel'])}</td></tr>
             <tr><td><strong>Regions</strong></td><td>{esc(a['regions'])}</td><td>{esc(b['regions'])}</td></tr>
             <tr><td><strong>Lowest Entry Plan</strong></td><td class="price">${min_a:.2f}/mo</td><td class="price">${min_b:.2f}/mo</td></tr>
             <tr><td><strong>Best Price / GB RAM</strong></td><td class="mono">${val_a:.2f}/GB</td><td class="mono">${val_b:.2f}/GB</td></tr>
-            <tr><td><strong>Best For</strong></td><td>{esc(a['bestFor'])}</td><td>{esc(b['bestFor'])}</td></tr>
             <tr>
               <td><strong>Official Plans</strong></td>
               <td><a class="cta-btn" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>

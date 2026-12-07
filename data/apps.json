@@ -16,7 +16,10 @@
       "latestVersion": "n8n@3.4.5",
       "releasedAt": "2026-12-07",
       "stars": 213388,
-      "releaseUrl": "https://github.com/n8n-io/n8n/releases/tag/n8n%403.4.5"
+      "releaseUrl": "https://github.com/n8n-io/n8n/releases/tag/n8n%403.4.5",
+      "saasRefMonthly": 24,
+      "saasRefName": "n8n Cloud Starter",
+      "quickstartCmd": "docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n"
     },
     {
       "slug": "coolify",
@@ -33,7 +36,10 @@
       "latestVersion": "v4.7.10",
       "releasedAt": "2026-11-28",
       "stars": 67994,
-      "releaseUrl": "https://github.com/coollabsio/coolify/releases/tag/v4.7.10"
+      "releaseUrl": "https://github.com/coollabsio/coolify/releases/tag/v4.7.10",
+      "saasRefMonthly": 20,
+      "saasRefName": "Managed PaaS (Vercel/Render Pro)",
+      "quickstartCmd": "curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash"
     },
     {
       "slug": "dokploy",
@@ -50,7 +56,10 @@
       "latestVersion": "v0.31.8",
       "releasedAt": "2026-12-04",
       "stars": 38939,
-      "releaseUrl": "https://github.com/Dokploy/dokploy/releases/tag/v0.31.8"
+      "releaseUrl": "https://github.com/Dokploy/dokploy/releases/tag/v0.31.8",
+      "saasRefMonthly": 20,
+      "saasRefName": "Managed PaaS (Vercel/Render Pro)",
+      "quickstartCmd": "curl -sSL https://dokploy.com/install.sh | sh"
     },
     {
       "slug": "open-webui",
@@ -67,7 +76,10 @@
       "latestVersion": "v0.13.5",
       "releasedAt": "2026-11-25",
       "stars": 160455,
-      "releaseUrl": "https://github.com/open-webui/open-webui/releases/tag/v0.13.5"
+      "releaseUrl": "https://github.com/open-webui/open-webui/releases/tag/v0.13.5",
+      "saasRefMonthly": 20,
+      "saasRefName": "ChatGPT Plus / Team seat",
+      "quickstartCmd": "docker run -d -p 3000:8080 -v open-webui:/app/backend/data --name open-webui ghcr.io/open-webui/open-webui:main"
     },
     {
       "slug": "supabase",
@@ -84,7 +96,10 @@
       "latestVersion": "v1.26.08",
       "releasedAt": "2026-08-07",
       "stars": 115953,
-      "releaseUrl": "https://github.com/supabase/supabase/releases/tag/v1.26.08"
+      "releaseUrl": "https://github.com/supabase/supabase/releases/tag/v1.26.08",
+      "saasRefMonthly": 25,
+      "saasRefName": "Supabase Cloud Pro",
+      "quickstartCmd": "git clone --depth 1 https://github.com/supabase/supabase && cd supabase/docker && cp .env.example .env && docker compose up -d"
     },
     {
       "slug": "pocketbase",
@@ -101,7 +116,10 @@
       "latestVersion": "v0.40.6",
       "releasedAt": "2026-10-23",
       "stars": 61629,
-      "releaseUrl": "https://github.com/pocketbase/pocketbase/releases/tag/v0.40.6"
+      "releaseUrl": "https://github.com/pocketbase/pocketbase/releases/tag/v0.40.6",
+      "saasRefMonthly": 25,
+      "saasRefName": "Managed BaaS (Firebase/Supabase)",
+      "quickstartCmd": "curl -L https://github.com/pocketbase/pocketbase/releases/latest/download/pocketbase_linux_amd64.zip -o pb.zip && unzip pb.zip && ./pocketbase serve"
     },
     {
       "slug": "ghost",
@@ -118,7 +136,10 @@
       "latestVersion": "v6.81.2",
       "releasedAt": "2026-12-05",
       "stars": 55991,
-      "releaseUrl": "https://github.com/TryGhost/Ghost/releases/tag/v6.81.2"
+      "releaseUrl": "https://github.com/TryGhost/Ghost/releases/tag/v6.81.2",
+      "saasRefMonthly": 18,
+      "saasRefName": "Ghost(Pro) Starter",
+      "quickstartCmd": "docker run -d --name ghost -p 2368:2368 -e url=http://localhost:2368 ghost:latest"
     },
     {
       "slug": "dify",
@@ -135,7 +156,10 @@
       "latestVersion": "1.20.0",
       "releasedAt": "2026-11-18",
       "stars": 162572,
-      "releaseUrl": "https://github.com/langgenius/dify/releases/tag/1.20.0"
+      "releaseUrl": "https://github.com/langgenius/dify/releases/tag/1.20.0",
+      "saasRefMonthly": 59,
+      "saasRefName": "Dify Cloud Professional",
+      "quickstartCmd": "git clone https://github.com/langgenius/dify.git && cd dify/docker && cp .env.example .env && docker compose up -d"
     },
     {
       "slug": "flowise",
@@ -152,7 +176,10 @@
       "latestVersion": "flowise@3.1.4",
       "releasedAt": "2026-07-29",
       "stars": 55607,
-      "releaseUrl": "https://github.com/FlowiseAI/Flowise/releases/tag/flowise%403.1.4"
+      "releaseUrl": "https://github.com/FlowiseAI/Flowise/releases/tag/flowise%403.1.4",
+      "saasRefMonthly": 35,
+      "saasRefName": "Managed AI Agent Cloud",
+      "quickstartCmd": "docker run -d --name flowise -p 3000:3000 flowiseai/flowise"
     },
     {
       "slug": "uptime-kuma",
@@ -169,7 +196,10 @@
       "latestVersion": "2.5.13",
       "releasedAt": "2026-12-01",
       "stars": 95299,
-      "releaseUrl": "https://github.com/louislam/uptime-kuma/releases/tag/2.5.13"
+      "releaseUrl": "https://github.com/louislam/uptime-kuma/releases/tag/2.5.13",
+      "saasRefMonthly": 15,
+      "saasRefName": "Managed Uptime Monitoring SaaS",
+      "quickstartCmd": "docker run -d --restart=always -p 3001:3001 -v uptime-kuma:/app/data --name uptime-kuma louislam/uptime-kuma:1"
     }
   ]
 }

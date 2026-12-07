@@ -3,49 +3,49 @@
   "hostinger": {
     "url": "https://www.hostinger.com/vps-hosting",
     "isAffiliate": false,
-    "ctaLabel": "Check Hostinger KVM",
+    "ctaLabel": "Deploy 1-Click VPS →",
     "signupPortal": "https://www.hostinger.com/affiliates",
     "tier": "Tier A (40%+ CPA, PayPal)"
   },
   "vultr": {
     "url": "https://www.vultr.com/pricing/",
     "isAffiliate": false,
-    "ctaLabel": "Check Vultr Plans",
+    "ctaLabel": "Explore Vultr Plans →",
     "signupPortal": "https://www.vultr.com/affiliate/",
     "tier": "Tier A (Up to $100 CPA, PayPal)"
   },
   "railway": {
     "url": "https://railway.com/pricing",
     "isAffiliate": false,
-    "ctaLabel": "Try Railway PaaS",
+    "ctaLabel": "Launch Zero-SSH →",
     "signupPortal": "https://docs.railway.com/reference/affiliate-program",
     "tier": "Tier A (15% recurring 12 mo)"
   },
   "digitalocean": {
     "url": "https://www.digitalocean.com/pricing/droplets",
     "isAffiliate": false,
-    "ctaLabel": "Check DigitalOcean",
+    "ctaLabel": "View Droplets →",
     "signupPortal": "https://www.digitalocean.com/affiliates",
     "tier": "Tier B (10% recurring 12 mo via CJ/Impact)"
   },
   "linode": {
     "url": "https://www.linode.com/pricing/",
     "isAffiliate": false,
-    "ctaLabel": "Check Akamai/Linode",
+    "ctaLabel": "View Linode Plans →",
     "signupPortal": "https://www.linode.com/affiliates/",
     "tier": "Tier B (Impact / CJ)"
   },
   "contabo": {
     "url": "https://contabo.com/en/vps/",
     "isAffiliate": false,
-    "ctaLabel": "Check Contabo VPS",
+    "ctaLabel": "Check Contabo RAM →",
     "signupPortal": "https://contabo.com/en/affiliate-program/",
     "tier": "Tier B (Impact / CJ)"
   },
   "hetzner": {
     "url": "https://www.hetzner.com/cloud/",
     "isAffiliate": false,
-    "ctaLabel": "Check Hetzner Cloud",
+    "ctaLabel": "Check Hetzner Cloud →",
     "signupPortal": "https://console.hetzner.cloud/",
     "tier": "Editorial Trust (Cloud credits)"
   }
