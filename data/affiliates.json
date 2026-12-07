@@ -8,8 +8,8 @@
     "tier": "Tier A (40%+ CPA, PayPal)"
   },
   "vultr": {
-    "url": "https://www.vultr.com/pricing/",
-    "isAffiliate": false,
+    "url": "https://www.vultr.com/?ref=9940900",
+    "isAffiliate": true,
     "ctaLabel": "Explore Vultr Plans →",
     "signupPortal": "https://www.vultr.com/affiliate/",
     "tier": "Tier A (Up to $100 CPA, PayPal)"
