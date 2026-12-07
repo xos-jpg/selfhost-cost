@@ -1,0 +1,70 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "n8n updated to n8n@3.4.5",
+      "details": "Detected new GitHub release for n8n-io/n8n (v1.x -> n8n@3.4.5)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "Coolify updated to v4.7.10",
+      "details": "Detected new GitHub release for coollabsio/coolify (v4.x -> v4.7.10)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "Dokploy updated to v0.31.8",
+      "details": "Detected new GitHub release for Dokploy/dokploy (v0.x -> v0.31.8)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "Open WebUI updated to v0.13.5",
+      "details": "Detected new GitHub release for open-webui/open-webui (v0.x -> v0.13.5)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "Supabase Self-Hosted updated to v1.26.08",
+      "details": "Detected new GitHub release for supabase/supabase (v1.x -> v1.26.08)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "PocketBase updated to v0.40.6",
+      "details": "Detected new GitHub release for pocketbase/pocketbase (v0.x -> v0.40.6)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "Ghost CMS updated to v6.81.2",
+      "details": "Detected new GitHub release for TryGhost/Ghost (v5.x -> v6.81.2)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "Dify updated to 1.20.0",
+      "details": "Detected new GitHub release for langgenius/dify (v0.x -> 1.20.0)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "Flowise updated to flowise@3.1.4",
+      "details": "Detected new GitHub release for FlowiseAI/Flowise (v2.x -> flowise@3.1.4)."
+    },
+    {
+      "date": "2026-12-07",
+      "type": "app_release",
+      "title": "Uptime Kuma updated to 2.5.13",
+      "details": "Detected new GitHub release for louislam/uptime-kuma (v1.x -> 2.5.13)."
+    },
+    {
+      "date": "2026-12-08",
+      "type": "launch",
+      "title": "Initial SelfHostCost catalog initialized",
+      "details": "Loaded 7 cloud providers and 10 high-intent self-hosted applications with automated GitHub Release and Linode public API syncing."
+    }
+  ]
+}

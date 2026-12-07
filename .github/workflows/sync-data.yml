@@ -1,0 +1,42 @@
+name: Daily Public Data Sync
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run legal public API sync
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VULTR_API_KEY: ${{ secrets.VULTR_API_KEY }}
+        run: python3 scripts/sync_data.py
+
+      - name: Verify static build passes
+        run: python3 build.py
+
+      - name: Commit and push data updates if changed
+        run: |
+          if git diff --quiet data/; then
+            echo "No data changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "chore(data): daily sync of app releases & public VPS pricing"
+          git push

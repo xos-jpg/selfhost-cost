@@ -1,0 +1,371 @@
+{
+  "lastVerified": "2026-12-07",
+  "providers": [
+    {
+      "id": "hetzner",
+      "name": "Hetzner Cloud",
+      "badge": "HZ",
+      "accent": "#d50c2d",
+      "type": "VPS",
+      "billingModel": "Hourly / Monthly",
+      "regions": "EU, US, Singapore",
+      "bestFor": "Lowest price-per-GB RAM & massive bandwidth",
+      "pros": [
+        "Industry-leading RAM and vCPU per dollar",
+        "Generous 20 TB traffic included on EU plans",
+        "Clean hourly billing with instant snapshots"
+      ],
+      "cons": [
+        "Strict new-account identity verification",
+        "Singapore/US regions have lower included traffic than EU"
+      ],
+      "pricingSource": "curated_baseline_or_api",
+      "plans": [
+        {
+          "id": "cx22",
+          "name": "CX22",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 40,
+          "bandwidthTb": 20,
+          "priceMonthly": 4.35
+        },
+        {
+          "id": "cx32",
+          "name": "CX32",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 80,
+          "bandwidthTb": 20,
+          "priceMonthly": 7.59
+        },
+        {
+          "id": "cx42",
+          "name": "CX42",
+          "vcpu": 8,
+          "ramGb": 16,
+          "storageGb": 160,
+          "bandwidthTb": 20,
+          "priceMonthly": 17.99
+        }
+      ]
+    },
+    {
+      "id": "hostinger",
+      "name": "Hostinger KVM",
+      "badge": "HS",
+      "accent": "#673de6",
+      "type": "VPS",
+      "billingModel": "Multi-month Promo / Monthly",
+      "regions": "US, EU, Asia (SG/IN/ID), Brazil",
+      "bestFor": "Beginner-friendly 1-click Docker & n8n templates",
+      "pros": [
+        "Built-in 1-click templates for n8n, Coolify, and Open WebUI",
+        "High NVMe storage and RAM on entry KVM tiers",
+        "Strong Asia-Pacific datacenter presence"
+      ],
+      "cons": [
+        "Lowest advertised pricing requires 12-24 month billing",
+        "No hourly spin-up/tear-down billing"
+      ],
+      "pricingSource": "curated_baseline",
+      "plans": [
+        {
+          "id": "kvm1",
+          "name": "KVM 1",
+          "vcpu": 1,
+          "ramGb": 4,
+          "storageGb": 50,
+          "bandwidthTb": 4,
+          "priceMonthly": 4.99,
+          "note": "Intro term rate"
+        },
+        {
+          "id": "kvm2",
+          "name": "KVM 2",
+          "vcpu": 2,
+          "ramGb": 8,
+          "storageGb": 100,
+          "bandwidthTb": 8,
+          "priceMonthly": 6.99,
+          "note": "Intro term rate"
+        },
+        {
+          "id": "kvm4",
+          "name": "KVM 4",
+          "vcpu": 4,
+          "ramGb": 16,
+          "storageGb": 200,
+          "bandwidthTb": 16,
+          "priceMonthly": 9.99,
+          "note": "Intro term rate"
+        }
+      ]
+    },
+    {
+      "id": "contabo",
+      "name": "Contabo",
+      "badge": "CB",
+      "accent": "#0055a4",
+      "type": "VPS",
+      "billingModel": "Monthly",
+      "regions": "EU, US, Singapore, Japan, AU",
+      "bestFor": "Maximum RAM & NVMe for heavy stacks (Supabase, Dify)",
+      "pros": [
+        "Huge RAM and NVMe allocation per dollar",
+        "32 TB outgoing traffic included",
+        "Singapore and Japan regions available"
+      ],
+      "cons": [
+        "Setup fee applies on 1-month billing",
+        "Noisier shared CPU neighbors than premium clouds"
+      ],
+      "pricingSource": "curated_baseline",
+      "plans": [
+        {
+          "id": "vps10",
+          "name": "Cloud VPS 10",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 75,
+          "bandwidthTb": 32,
+          "priceMonthly": 4.95
+        },
+        {
+          "id": "vps20",
+          "name": "Cloud VPS 20",
+          "vcpu": 6,
+          "ramGb": 12,
+          "storageGb": 100,
+          "bandwidthTb": 32,
+          "priceMonthly": 7.95
+        },
+        {
+          "id": "vps30",
+          "name": "Cloud VPS 30",
+          "vcpu": 8,
+          "ramGb": 24,
+          "storageGb": 200,
+          "bandwidthTb": 32,
+          "priceMonthly": 14.95
+        }
+      ]
+    },
+    {
+      "id": "linode",
+      "name": "Akamai / Linode",
+      "badge": "LN",
+      "accent": "#00b050",
+      "type": "VPS",
+      "billingModel": "Hourly / Monthly",
+      "regions": "25+ Global (incl. SG, JP, US, EU)",
+      "bestFor": "Predictable hourly billing & transparent public pricing API",
+      "pros": [
+        "Reliable enterprise Akamai network & global regions",
+        "Simple, predictable monthly caps with hourly billing",
+        "Free DDoS protection included"
+      ],
+      "cons": [
+        "Higher price per GB RAM than Hetzner or Contabo",
+        "Smaller included SSD sizes on entry tiers"
+      ],
+      "pricingSource": "linode_public_api_live",
+      "plans": [
+        {
+          "id": "g6-nanode-1",
+          "name": "Nanode 1GB",
+          "vcpu": 1,
+          "ramGb": 1,
+          "storageGb": 25,
+          "bandwidthTb": 1,
+          "priceMonthly": 5.0
+        },
+        {
+          "id": "g6-standard-1",
+          "name": "Linode 2GB",
+          "vcpu": 1,
+          "ramGb": 2,
+          "storageGb": 50,
+          "bandwidthTb": 2,
+          "priceMonthly": 12.0
+        },
+        {
+          "id": "g6-standard-2",
+          "name": "Linode 4GB",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 80,
+          "bandwidthTb": 4,
+          "priceMonthly": 24.0
+        },
+        {
+          "id": "g6-standard-4",
+          "name": "Linode 8GB",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 160,
+          "bandwidthTb": 5,
+          "priceMonthly": 48.0
+        }
+      ]
+    },
+    {
+      "id": "vultr",
+      "name": "Vultr",
+      "badge": "VT",
+      "accent": "#007bfc",
+      "type": "VPS",
+      "billingModel": "Hourly / Monthly",
+      "regions": "32 Global Locations (SG, JP, KR, US, EU)",
+      "bestFor": "Widest global datacenter footprint & fast NVMe",
+      "pros": [
+        "32 global datacenters including Singapore, Tokyo, and Seoul",
+        "High Frequency NVMe instances available for database-heavy apps",
+        "One-click marketplace apps and instant ISO uploads"
+      ],
+      "cons": [
+        "More expensive per GB RAM than budget European hosts",
+        "Automated backups cost extra (+20%)"
+      ],
+      "pricingSource": "curated_baseline_or_api",
+      "plans": [
+        {
+          "id": "vc2-1c-1gb",
+          "name": "Cloud 1GB",
+          "vcpu": 1,
+          "ramGb": 1,
+          "storageGb": 25,
+          "bandwidthTb": 1,
+          "priceMonthly": 6.0
+        },
+        {
+          "id": "vc2-1c-2gb",
+          "name": "Cloud 2GB",
+          "vcpu": 1,
+          "ramGb": 2,
+          "storageGb": 55,
+          "bandwidthTb": 2,
+          "priceMonthly": 12.0
+        },
+        {
+          "id": "vc2-2c-4gb",
+          "name": "Cloud 4GB",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 80,
+          "bandwidthTb": 3,
+          "priceMonthly": 24.0
+        },
+        {
+          "id": "vc2-4c-8gb",
+          "name": "Cloud 8GB",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 160,
+          "bandwidthTb": 4,
+          "priceMonthly": 48.0
+        }
+      ]
+    },
+    {
+      "id": "digitalocean",
+      "name": "DigitalOcean",
+      "badge": "DO",
+      "accent": "#0080ff",
+      "type": "VPS",
+      "billingModel": "Hourly / Monthly",
+      "regions": "US, EU, Singapore, Sydney, India",
+      "bestFor": "Best developer UX, tutorials, & managed DB ecosystem",
+      "pros": [
+        "Cleanest UI and massive library of community tutorials",
+        "Easy upgrade path to Managed Postgres & Spaces object storage",
+        "Singapore datacenter with low latency across Southeast Asia"
+      ],
+      "cons": [
+        "Premium pricing compared to Hetzner or Contabo",
+        "Entry 1 GB droplets fill up quickly with Docker stacks"
+      ],
+      "pricingSource": "curated_baseline_or_api",
+      "plans": [
+        {
+          "id": "s-1vcpu-1gb",
+          "name": "Basic 1GB",
+          "vcpu": 1,
+          "ramGb": 1,
+          "storageGb": 25,
+          "bandwidthTb": 1,
+          "priceMonthly": 6.0
+        },
+        {
+          "id": "s-1vcpu-2gb",
+          "name": "Basic 2GB",
+          "vcpu": 1,
+          "ramGb": 2,
+          "storageGb": 50,
+          "bandwidthTb": 2,
+          "priceMonthly": 12.0
+        },
+        {
+          "id": "s-2vcpu-4gb",
+          "name": "Basic 4GB",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 80,
+          "bandwidthTb": 4,
+          "priceMonthly": 24.0
+        },
+        {
+          "id": "s-4vcpu-8gb",
+          "name": "Basic 8GB",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 160,
+          "bandwidthTb": 5,
+          "priceMonthly": 48.0
+        }
+      ]
+    },
+    {
+      "id": "railway",
+      "name": "Railway",
+      "badge": "RW",
+      "accent": "#8b5cf6",
+      "type": "Managed PaaS",
+      "billingModel": "Usage-Based (Per Second)",
+      "regions": "US, EU, Singapore",
+      "bestFor": "Zero-DevOps 1-click deploys without SSH or server patching",
+      "pros": [
+        "Zero Linux/Docker maintenance \u2014 deploy n8n or Postgres in 60 seconds",
+        "Pay only for actual RAM/CPU seconds consumed",
+        "Built-in HTTPS, GitHub auto-deploys, and observability"
+      ],
+      "cons": [
+        "Usage-based billing can exceed a flat VPS on 24/7 heavy workloads",
+        "Less OS-level control than a raw Linux VPS"
+      ],
+      "pricingSource": "curated_baseline",
+      "plans": [
+        {
+          "id": "hobby",
+          "name": "Hobby (Usage)",
+          "vcpu": 8,
+          "ramGb": 8,
+          "storageGb": 5,
+          "bandwidthTb": 1,
+          "priceMonthly": 5.0,
+          "note": "Base $5 incl. usage; scales per sec"
+        },
+        {
+          "id": "pro",
+          "name": "Pro (Usage)",
+          "vcpu": 32,
+          "ramGb": 32,
+          "storageGb": 50,
+          "bandwidthTb": 5,
+          "priceMonthly": 20.0,
+          "note": "Base $20 incl. usage; scales per sec"
+        }
+      ]
+    }
+  ]
+}
