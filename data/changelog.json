@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "date": "2026-12-08",
+      "type": "app_release",
+      "title": "n8n updated to n8n@3.5.4",
+      "details": "Detected new GitHub release for n8n-io/n8n (n8n@3.4.5 -> n8n@3.5.4)."
+    },
+    {
+      "date": "2026-12-08",
+      "type": "app_release",
+      "title": "Open WebUI updated to v0.14.0",
+      "details": "Detected new GitHub release for open-webui/open-webui (v0.13.5 -> v0.14.0)."
+    },
+    {
+      "date": "2026-12-08",
+      "type": "app_release",
+      "title": "Ghost CMS updated to v6.82.0",
+      "details": "Detected new GitHub release for TryGhost/Ghost (v6.81.2 -> v6.82.0)."
+    },
+    {
       "date": "2026-12-07",
       "type": "app_release",
       "title": "n8n updated to n8n@3.4.5",
