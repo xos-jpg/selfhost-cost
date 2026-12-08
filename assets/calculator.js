@@ -1,4 +1,20 @@
 (function () {
+  // Mobile navigation drawer
+  const navToggle = document.getElementById("nav-toggle");
+  const primaryNav = document.getElementById("primary-nav");
+  if (navToggle && primaryNav) {
+    navToggle.addEventListener("click", () => {
+      const open = primaryNav.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", String(open));
+    });
+    primaryNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        primaryNav.classList.remove("open");
+        navToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
   // 1-click Copy button handler (used on /host/<app>/ quickstart blocks)
   document.querySelectorAll("[data-copy-target]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -12,6 +28,59 @@
     });
   });
 
+  // Directory tabs + live search filter
+  const dirTabs = document.querySelectorAll("[data-dir-tab]");
+  const dirPanels = {
+    apps: document.getElementById("dir-panel-apps"),
+    comparisons: document.getElementById("dir-panel-comparisons"),
+  };
+  const dirFilter = document.getElementById("directory-filter");
+  const dirEmpty = document.getElementById("dir-empty");
+  let activeDirTab = "apps";
+
+  function applyDirFilter() {
+    const panel = dirPanels[activeDirTab];
+    if (!panel) return;
+    const q = (dirFilter ? dirFilter.value : "").trim().toLowerCase();
+    let visibleCount = 0;
+    panel.querySelectorAll(".dir-item").forEach((item) => {
+      const text = item.getAttribute("data-search") || item.textContent.toLowerCase();
+      const match = !q || text.includes(q);
+      item.hidden = !match;
+      if (match) visibleCount += 1;
+    });
+    if (dirEmpty) dirEmpty.hidden = visibleCount > 0;
+  }
+
+  function setDirTab(tabName) {
+    if (!dirPanels[tabName]) return;
+    activeDirTab = tabName;
+    dirTabs.forEach((btn) => {
+      const isCurrent = btn.getAttribute("data-dir-tab") === tabName;
+      btn.classList.toggle("active", isCurrent);
+      btn.setAttribute("aria-selected", String(isCurrent));
+    });
+    Object.keys(dirPanels).forEach((key) => {
+      if (dirPanels[key]) dirPanels[key].hidden = key !== tabName;
+    });
+    applyDirFilter();
+  }
+
+  if (dirTabs.length > 0) {
+    dirTabs.forEach((btn) => {
+      btn.addEventListener("click", () => setDirTab(btn.getAttribute("data-dir-tab")));
+    });
+    if (dirFilter) {
+      dirFilter.addEventListener("input", applyDirFilter);
+    }
+    const syncHashTab = () => {
+      if (window.location.hash === "#comparisons") setDirTab("comparisons");
+      else if (window.location.hash === "#apps") setDirTab("apps");
+    };
+    window.addEventListener("hashchange", syncHashTab);
+    syncHashTab();
+  }
+
   const dataEl = document.getElementById("catalog-data");
   if (!dataEl) return;
 
@@ -23,6 +92,8 @@
   const vcpuInput = document.getElementById("min-vcpu");
   const storageInput = document.getElementById("min-storage");
   const typeSelect = document.getElementById("provider-type");
+  const typeButtons = document.querySelectorAll("[data-type-val]");
+  const resetBtn = document.getElementById("reset-calc");
 
   const ramVal = document.getElementById("ram-val");
   const vcpuVal = document.getElementById("vcpu-val");
@@ -58,7 +129,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "app-chip" + (isActive ? " active" : "");
-      btn.innerHTML = `${isActive ? '<span class="chip-check">✓</span>' : ""}<span>${app.name}</span><span class="chip-ram">${app.recRamGb}GB</span>`;
+      btn.innerHTML = `<span>${app.name}</span><span class="chip-ram">${app.recRamGb}G</span>`;
       btn.addEventListener("click", () => {
         if (selectedSlugs.has(app.slug)) {
           selectedSlugs.delete(app.slug);
@@ -73,27 +144,27 @@
     });
   }
 
-  function renderVerdictCard(labelClass, labelText, match, featured) {
+  function renderVerdictCard(labelText, match, featured) {
     if (!match) return "";
-    const btnClass = featured ? "cta-btn cta-full" : "cta-btn cta-full cta-emerald";
+    const btnClass = featured ? "btn-primary" : "btn-secondary";
     return `
       <div class="verdict-card${featured ? " featured" : ""}">
         <div>
-          <span class="verdict-label ${labelClass}">${labelText}</span>
-          <div class="verdict-top" style="margin-top:10px;">
+          <span class="verdict-label">${labelText}</span>
+          <div class="verdict-top">
             <div class="prov-cell">
               <span class="prov-badge" style="background:${match.provider.accent}">${match.provider.badge}</span>
               <div>
                 <strong>${match.provider.name}</strong>
-                <div style="font-size:0.78rem;color:var(--muted)">${match.plan.name}</div>
+                <div class="prov-sub">${match.plan.name}</div>
               </div>
             </div>
             <div class="verdict-price">$${match.plan.priceMonthly.toFixed(2)}<span>/mo</span></div>
           </div>
-          <div class="verdict-specs" style="margin-top:10px;">
+          <div class="verdict-specs">
             ${match.plan.ramGb} GB RAM &middot; ${match.plan.vcpu} vCPU &middot; ${match.plan.storageGb} GB SSD
           </div>
-          <div class="verdict-perk" style="margin-top:6px;">${match.provider.perk || match.provider.bestFor}</div>
+          <div class="verdict-perk">${match.provider.perk || match.provider.bestFor}</div>
         </div>
         <a class="${btnClass}" href="${match.aff.url}" target="_blank" rel="nofollow sponsored noopener noreferrer">${match.aff.ctaLabel}</a>
       </div>
@@ -130,7 +201,6 @@
 
     matches.sort((a, b) => a.plan.priceMonthly - b.plan.priceMonthly);
 
-    // Annual SaaS Savings Banner
     const selectedApps = catalog.apps.filter((a) => selectedSlugs.has(a.slug));
     const appNames = selectedApps.length ? selectedApps.map((a) => a.name).join(" + ") : "Custom Stack";
     const saasMonthly = selectedApps.reduce((sum, a) => sum + (Number(a.saasRefMonthly) || 0), 0);
@@ -140,33 +210,32 @@
       const annualSavings = Math.round((saasMonthly - lowestMonthly) * 12);
       savingsEl.innerHTML = `
         <div>
-          <strong>${appNames}</strong> &rarr; Target: <span class="mono">${minRam} GB RAM / ${minVcpu} vCPU / ${minStorage} GB SSD</span><br />
-          <span style="font-size:0.84rem;color:var(--muted);">Managed SaaS equivalent (~$${saasMonthly}/mo) vs self-hosting from $${lowestMonthly.toFixed(2)}/mo</span>
+          <div class="summary-main"><strong>${appNames}</strong> &rarr; <span class="mono">${minRam} GB RAM / ${minVcpu} vCPU / ${minStorage} GB SSD</span></div>
+          <div class="summary-sub">Managed SaaS equivalent (~$${saasMonthly}/mo) vs self-hosting from $${lowestMonthly.toFixed(2)}/mo</div>
         </div>
-        <div class="savings-amount">Save ~$${annualSavings.toLocaleString()}/year</div>
+        <div class="savings-pill">Save ~$${annualSavings.toLocaleString()}/yr</div>
       `;
     } else {
       savingsEl.innerHTML = `
         <div>
-          <strong>${appNames}</strong> &rarr; Target: <span class="mono">${minRam} GB RAM / ${minVcpu} vCPU / ${minStorage} GB SSD</span>
+          <div class="summary-main"><strong>${appNames}</strong> &rarr; <span class="mono">${minRam} GB RAM / ${minVcpu} vCPU / ${minStorage} GB SSD</span></div>
+          <div class="summary-sub">${matches.length} qualifying providers ranked by monthly price</div>
         </div>
-        <div style="font-size:0.88rem;color:#6ee7b7;"><strong>${matches.length}</strong> qualifying providers ranked by price</div>
       `;
     }
 
-    // 3-Card Best Pick Verdict Strip
     if (matches.length > 0) {
       const cheapest = matches[0];
       const beginner = matches.find((m) => m.provider.id === "hostinger") || matches.find((m) => (m.provider.setupEffort || "").includes("1-Click"));
       const paas = matches.find((m) => m.provider.type === "Managed PaaS");
 
       const picks = [
-        renderVerdictCard("v-cheapest", "Lowest Raw Cost", cheapest, false),
+        renderVerdictCard("Lowest Raw Cost", cheapest, true),
         beginner && beginner.provider.id !== cheapest.provider.id
-          ? renderVerdictCard("v-beginner", "Easiest 1-Click VPS", beginner, true)
+          ? renderVerdictCard("Easiest 1-Click VPS", beginner, false)
           : "",
         paas && paas.provider.id !== cheapest.provider.id
-          ? renderVerdictCard("v-paas", "Zero-SSH Managed PaaS", paas, false)
+          ? renderVerdictCard("Zero-SSH Managed PaaS", paas, false)
           : "",
       ].filter(Boolean);
       verdictEl.innerHTML = picks.join("");
@@ -175,7 +244,7 @@
     }
 
     if (matches.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px;">No single plan matches those exact sliders. Try lowering storage or switching Hosting Type to All.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No single plan matches those exact sliders. Try lowering storage or switching Hosting Type to All.</td></tr>`;
       return;
     }
 
@@ -185,11 +254,11 @@
           idx === 0
             ? `<span class="tag tag-best">Lowest Cost</span>`
             : m.provider.setupEffort === "1-Click Template"
-            ? `<span class="tag tag-easy">1-Click Setup</span>`
+            ? `<span class="tag tag-accent">1-Click</span>`
             : m.provider.type === "Managed PaaS"
-            ? `<span class="tag tag-paas">Zero-SSH</span>`
+            ? `<span class="tag">Zero-SSH</span>`
             : "";
-        const noteTag = m.plan.note ? `<span class="tag tag-note">${m.plan.note}</span>` : "";
+        const noteTag = m.plan.note ? `<span class="tag">${m.plan.note}</span>` : "";
         return `
           <tr>
             <td>
@@ -197,22 +266,43 @@
                 <span class="prov-badge" style="background:${m.provider.accent}">${m.provider.badge}</span>
                 <div>
                   <strong>${m.provider.name}</strong>${badge}
-                  <div style="font-size:0.78rem;color:var(--muted)">${m.provider.perk || m.provider.regions}</div>
+                  <div class="prov-sub">${m.provider.perk || m.provider.regions}</div>
                 </div>
               </div>
             </td>
             <td class="mono">${m.plan.name}${noteTag}</td>
-            <td class="mono">${m.plan.ramGb} GB / ${m.plan.vcpu} vCPU</td>
-            <td class="mono">${m.plan.storageGb} GB / ${m.plan.bandwidthTb} TB</td>
+            <td class="num mono">${m.plan.ramGb} GB / ${m.plan.vcpu} vCPU</td>
+            <td class="num mono">${m.plan.storageGb} GB / ${m.plan.bandwidthTb} TB</td>
             <td style="font-size:0.82rem;color:var(--muted)">${m.provider.setupEffort || m.provider.type}</td>
-            <td class="price">$${m.plan.priceMonthly.toFixed(2)}<span style="font-size:0.74rem;color:var(--muted)">/mo</span></td>
+            <td class="price">$${m.plan.priceMonthly.toFixed(2)}<span class="price-unit">/mo</span></td>
             <td>
-              <a class="cta-btn" href="${m.aff.url}" target="_blank" rel="nofollow sponsored noopener noreferrer">${m.aff.ctaLabel}</a>
+              <a class="btn-row" href="${m.aff.url}" target="_blank" rel="nofollow sponsored noopener noreferrer">${m.aff.ctaLabel}</a>
             </td>
           </tr>
         `;
       })
       .join("");
+  }
+
+  typeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.getAttribute("data-type-val");
+      typeSelect.value = val;
+      typeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      renderResults();
+    });
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      selectedSlugs.clear();
+      selectedSlugs.add("n8n");
+      typeSelect.value = "all";
+      typeButtons.forEach((b) => b.classList.toggle("active", b.getAttribute("data-type-val") === "all"));
+      computeFromApps();
+      renderChips();
+      renderResults();
+    });
   }
 
   [ramInput, vcpuInput, storageInput, typeSelect].forEach((el) => {
