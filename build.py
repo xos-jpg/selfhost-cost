@@ -211,7 +211,7 @@ def build_index(
 
     body = f"""
     <section class="hero hero-compact">
-      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(apps)} Tracked Apps &middot; Zero Cookies</div>
+      <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(apps)} Tracked Apps</div>
       <h1>Self-Hosting VPS &amp; Cloud Cost Calculator</h1>
       <p>Select open-source apps like <strong>n8n, Coolify, Dokploy, Open WebUI, or Supabase</strong> to size RAM, vCPU, and SSD and compare the lowest-cost hosts.</p>
     </section>
@@ -401,7 +401,7 @@ def build_app_page(
         <span>/</span>
         <span>{esc(app['name'])}</span>
       </nav>
-      <div class="kicker"><span class="kicker-dot"></span>Latest Release: {esc(app['latestVersion'])} &middot; {esc(stars_str)}</div>
+      <div class="kicker">Latest Release: {esc(app['latestVersion'])} &middot; {esc(stars_str)}</div>
       <h1>Cheapest VPS to Self-Host {esc(app['name'])} (2026)</h1>
       <p>{esc(app['summary'])}</p>
       <div class="stat-strip">
@@ -449,7 +449,7 @@ def build_app_page(
     </section>
     """
     return render_layout(
-        title=f"Cheapest VPS for {app['name']} — Specs, Savings & Live Pricing ({SITE_NAME})",
+        title=f"Cheapest VPS for {app['name']} — Specs, Savings & Pricing ({SITE_NAME})",
         description=f"Compare the cheapest VPS and PaaS plans to self-host {app['name']} ({app['latestVersion']}). Recommended {app['recRamGb']} GB RAM, annual savings, and quickstart command.",
         canonical_path=f"/host/{app['slug']}/",
         body_html=body,
@@ -487,7 +487,7 @@ def build_compare_page(
         <span>/</span>
         <span>{esc(a['name'])} vs {esc(b['name'])}</span>
       </nav>
-      <div class="kicker"><span class="kicker-dot"></span>Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
+      <div class="kicker">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} for Self-Hosting</h1>
       <p>Side-by-side comparison of entry pricing, price per GB of RAM, setup effort, and regions. <strong>{esc(cheaper_ram)}</strong> currently delivers the lower price per GB of RAM.</p>
     </section>
@@ -584,7 +584,7 @@ def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
     </section>
     """
     return render_layout(
-        title=f"Live Updates & Changelog — {SITE_NAME}",
+        title=f"Pricing Changelog — {SITE_NAME}",
         description="Automated log of new self-hosted app releases and VPS pricing updates tracked by SelfHostCost.",
         canonical_path="/updates/",
         body_html=body,
@@ -632,7 +632,7 @@ def build_privacy_page(last_verified: str) -> str:
         <span>/</span>
         <span>Privacy Policy</span>
       </nav>
-      <h1>Privacy Policy (Zero Cookies, Zero PII)</h1>
+      <h1>Privacy Policy</h1>
     </section>
     <section class="section">
       <div class="prose">
@@ -711,8 +711,17 @@ def main() -> int:
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /assets/*
   Cache-Control: public, max-age=86400
+/go/*
+  X-Robots-Tag: noindex, nofollow
 """,
     )
+    redirect_lines = [
+        f"/go/{k} {v['url']} 302"
+        for k, v in affiliates.items()
+        if not k.startswith("_") and isinstance(v, dict) and v.get("url")
+    ]
+    if redirect_lines:
+        write_page("_redirects", "\n".join(redirect_lines) + "\n")
 
     print(f"Built {len(urls)} pages into {DIST_DIR} (SITE_URL={SITE_URL})")
     return 0
