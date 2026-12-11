@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "date": "2026-12-11",
+      "type": "app_release",
+      "title": "Dokploy updated to v0.31.11",
+      "details": "Detected new GitHub release for Dokploy/dokploy (v0.31.9 -> v0.31.11)."
+    },
+    {
+      "date": "2026-12-11",
+      "type": "app_release",
+      "title": "Dify updated to 1.21.0",
+      "details": "Detected new GitHub release for langgenius/dify (1.20.0 -> 1.21.0)."
+    },
+    {
       "date": "2026-12-10",
       "type": "app_release",
       "title": "n8n updated to n8n@3.5.6",
