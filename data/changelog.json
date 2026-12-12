@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-12",
+      "type": "app_release",
+      "title": "Dokploy updated to v0.31.12",
+      "details": "Detected new GitHub release for Dokploy/dokploy (v0.31.11 -> v0.31.12)."
+    },
+    {
       "date": "2026-12-11",
       "type": "app_release",
       "title": "Dokploy updated to v0.31.11",
