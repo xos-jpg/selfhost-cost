@@ -1,0 +1,61 @@
+name: Weekly Live Site & Affiliate Health
+
+on:
+  schedule:
+    - cron: "0 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build & run live audit
+        id: audit
+        continue-on-error: true
+        run: |
+          python3 build.py
+          python3 scripts/audit_site.py --check-live > audit_output.txt 2>&1
+          cat audit_output.txt
+
+      - name: Open or update deduplicated ops issue on failure
+        if: steps.audit.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GITHUB_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "Microsites-WeeklyHealth/1.0",
+          }
+          body_text = open("audit_output.txt", encoding="utf-8", errors="ignore").read()[-3500:]
+          title = "[Ops Health Alert] Live site or affiliate redirect audit failed"
+          req = urllib.request.Request(f"https://api.github.com/repos/{repo}/issues?state=open&per_page=30", headers=headers)
+          existing = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+          match = next((i for i in existing if i.get("title") == title), None)
+          if match:
+              url = f"https://api.github.com/repos/{repo}/issues/{match['number']}/comments"
+              payload = json.dumps({"body": f"Weekly health check failed again:\n```\n{body_text}\n```"}).encode("utf-8")
+          else:
+              url = f"https://api.github.com/repos/{repo}/issues"
+              payload = json.dumps({"title": title, "body": f"Automated weekly live audit detected issues:\n```\n{body_text}\n```"}).encode("utf-8")
+          post = urllib.request.Request(url, data=payload, headers={**headers, "Content-Type": "application/json"}, method="POST")
+          urllib.request.urlopen(post, timeout=15)
+          PY
+          exit 1

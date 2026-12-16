@@ -905,6 +905,191 @@ tbody tr:hover td { background: #fafaf9; }
   color: #f4f4f5;
 }
 
+/* Panel Actions & Hero Actions */
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hero-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero-actions .btn-secondary {
+  width: auto;
+  display: inline-flex;
+  padding: 8px 14px;
+}
+
+/* Billing Trap Inline Note */
+.prov-trap {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+/* Inline SVG Cost Curve Card */
+.curve-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.curve-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.curve-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.curve-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* FAQ Section on Comparison Pages */
+.faq-section {
+  margin-top: 24px;
+}
+.faq-list {
+  display: grid;
+  gap: 12px;
+}
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.faq-item h3 {
+  margin: 0 0 6px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.faq-item p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  max-width: 72ch;
+}
+
+/* Related Guides & Comparisons Mesh */
+.related-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.related-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-alt);
+  text-decoration: none;
+}
+.related-card strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.related-card span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* Sister Network Footer Strip */
+.network-strip {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.network-label {
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.network-strip a {
+  color: var(--ink-secondary);
+}
+.network-strip a:hover {
+  color: var(--ink);
+}
+.network-current {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Branded 404 Error Card */
+.error-page {
+  max-width: 600px;
+  margin: 48px auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 30px;
+  box-shadow: var(--shadow-sm);
+}
+.error-page h1 {
+  margin: 6px 0 8px;
+  font-size: 1.65rem;
+  letter-spacing: -0.025em;
+}
+.error-page p {
+  margin: 0 0 18px;
+  color: var(--ink-secondary);
+}
+
+/* Copy Feedback State */
+.reset-btn.copy-feedback {
+  color: var(--positive);
+  background: var(--positive-soft);
+}
+
 /* Footer */
 .site-footer {
   margin-top: 28px;
@@ -957,4 +1142,9 @@ tbody tr:hover td { background: #fafaf9; }
   .dir-search { width: 100%; }
   .stat-cell { border-right: none; border-bottom: 1px solid var(--border); }
   .stat-cell:last-child { border-bottom: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

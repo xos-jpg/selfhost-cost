@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-15",
+  "lastVerified": "2026-12-16",
   "providers": [
     {
       "id": "hetzner",
@@ -50,7 +50,10 @@
           "bandwidthTb": 20,
           "priceMonthly": 17.99
         }
-      ]
+      ],
+      "pricingUrl": "https://www.hetzner.com/cloud/",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 0
     },
     {
       "id": "hostinger",
@@ -104,7 +107,10 @@
           "priceMonthly": 9.99,
           "note": "Intro term rate"
         }
-      ]
+      ],
+      "pricingUrl": "https://www.hostinger.com/vps-hosting",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 0
     },
     {
       "id": "contabo",
@@ -155,7 +161,10 @@
           "bandwidthTb": 32,
           "priceMonthly": 14.95
         }
-      ]
+      ],
+      "pricingUrl": "https://contabo.com/en/vps/",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 0
     },
     {
       "id": "linode",
@@ -215,7 +224,9 @@
           "bandwidthTb": 5,
           "priceMonthly": 48.0
         }
-      ]
+      ],
+      "pricingUrl": "https://www.linode.com/pricing/",
+      "lastHttpStatus": 0
     },
     {
       "id": "vultr",
@@ -275,7 +286,9 @@
           "bandwidthTb": 4,
           "priceMonthly": 48.0
         }
-      ]
+      ],
+      "pricingUrl": "https://www.vultr.com/pricing/",
+      "lastHttpStatus": 0
     },
     {
       "id": "digitalocean",
@@ -335,7 +348,12 @@
           "bandwidthTb": 5,
           "priceMonthly": 48.0
         }
-      ]
+      ],
+      "pricingUrl": "https://www.digitalocean.com/pricing/droplets",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 14,
+      "lastVerified": "2026-12-16",
+      "priceFingerprint": "aecbf847474f"
     },
     {
       "id": "railway",
@@ -379,7 +397,12 @@
           "priceMonthly": 20.0,
           "note": "$20/mo incl. usage"
         }
-      ]
+      ],
+      "pricingUrl": "https://railway.com/pricing",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 10,
+      "lastVerified": "2026-12-16",
+      "priceFingerprint": "d630f8467a67"
     }
   ]
 }

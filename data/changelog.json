@@ -1,6 +1,42 @@
 {
   "entries": [
     {
+      "date": "2026-12-16",
+      "type": "app_release",
+      "title": "Plausible Analytics updated to v3.2.2",
+      "details": "Detected new GitHub release for plausible/analytics (v2.1.4 -> v3.2.2)."
+    },
+    {
+      "date": "2026-12-16",
+      "type": "app_release",
+      "title": "Immich updated to v3.4.2",
+      "details": "Detected new GitHub release for immich-app/immich (v1.125.0 -> v3.4.2)."
+    },
+    {
+      "date": "2026-12-16",
+      "type": "app_release",
+      "title": "Paperless-ngx updated to v3.6.1",
+      "details": "Detected new GitHub release for paperless-ngx/paperless-ngx (v2.14.0 -> v3.6.1)."
+    },
+    {
+      "date": "2026-12-16",
+      "type": "app_release",
+      "title": "Directus updated to v12.7.0",
+      "details": "Detected new GitHub release for directus/directus (v11.5.0 -> v12.7.0)."
+    },
+    {
+      "date": "2026-12-16",
+      "type": "app_release",
+      "title": "Nextcloud updated to v35.0.4",
+      "details": "Detected new GitHub release for nextcloud/server (v30.0.0 -> v35.0.4)."
+    },
+    {
+      "date": "2026-12-16",
+      "type": "app_release",
+      "title": "Outline updated to v1.13.0",
+      "details": "Detected new GitHub release for outline/outline (v0.82.0 -> v1.13.0)."
+    },
+    {
       "date": "2026-12-15",
       "type": "app_release",
       "title": "n8n updated to n8n@3.6.4",

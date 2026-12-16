@@ -24,7 +24,7 @@
         const orig = btn.textContent;
         btn.textContent = "Copied!";
         setTimeout(() => { btn.textContent = orig; }, 1600);
-      });
+      }).catch(() => {});
     });
   });
 
@@ -86,6 +86,7 @@
 
   const catalog = JSON.parse(dataEl.textContent);
   const selectedSlugs = new Set(["n8n"]);
+  let latestMatches = [];
 
   const chipContainer = document.getElementById("app-chips");
   const ramInput = document.getElementById("min-ram");
@@ -94,17 +95,83 @@
   const typeSelect = document.getElementById("provider-type");
   const typeButtons = document.querySelectorAll("[data-type-val]");
   const resetBtn = document.getElementById("reset-calc");
+  const copyLinkBtn = document.getElementById("copy-calc-link");
+  const copyMdBtn = document.getElementById("copy-md");
 
   const ramVal = document.getElementById("ram-val");
   const vcpuVal = document.getElementById("vcpu-val");
   const storageVal = document.getElementById("storage-val");
   const savingsEl = document.getElementById("savings-banner");
   const verdictEl = document.getElementById("verdict-cards");
+  const curveCard = document.getElementById("curve-card");
+  const curveLegend = document.getElementById("curve-legend");
+  const curveSvgWrap = document.getElementById("curve-svg-wrap");
   const tbody = document.getElementById("results-body");
+
+  const goHref = (m) => (window.location.protocol === "file:" ? m.aff.url : `/go/${m.provider.id}`);
+
+  function syncUrlState() {
+    if (!window.history || !window.history.replaceState) return;
+    const params = new URLSearchParams();
+    if (selectedSlugs.size > 0) params.set("apps", [...selectedSlugs].join(","));
+    params.set("ram", ramInput.value);
+    params.set("vcpu", vcpuInput.value);
+    params.set("storage", storageInput.value);
+    if (typeSelect.value !== "all") params.set("type", typeSelect.value);
+    const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash || ""}`;
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  function applyUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.toString()) return false;
+    let applied = false;
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+    if (params.has("apps")) {
+      const valid = new Set(catalog.apps.map((a) => a.slug));
+      const slugs = params.get("apps").split(",").map((s) => s.trim()).filter((s) => valid.has(s));
+      selectedSlugs.clear();
+      slugs.forEach((s) => selectedSlugs.add(s));
+      if (selectedSlugs.size > 0) {
+        computeFromApps();
+        applied = true;
+      }
+    }
+    if (params.has("ram")) {
+      const n = Number(params.get("ram"));
+      if (!Number.isNaN(n)) {
+        ramInput.value = String(clamp(Math.round(n), 1, 32));
+        applied = true;
+      }
+    }
+    if (params.has("vcpu")) {
+      const n = Number(params.get("vcpu"));
+      if (!Number.isNaN(n)) {
+        vcpuInput.value = String(clamp(Math.round(n), 1, 8));
+        applied = true;
+      }
+    }
+    if (params.has("storage")) {
+      const n = Number(params.get("storage"));
+      if (!Number.isNaN(n)) {
+        storageInput.value = String(clamp(Math.round(n / 10) * 10, 10, 200));
+        applied = true;
+      }
+    }
+    if (params.has("type")) {
+      const t = params.get("type");
+      if ([...typeSelect.options].some((o) => o.value === t)) {
+        typeSelect.value = t;
+        typeButtons.forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-type-val") === t));
+        applied = true;
+      }
+    }
+    return applied;
+  }
 
   function computeFromApps() {
     if (selectedSlugs.size === 0) return;
-    let totalRam = 0.5; // OS + Docker overhead buffer
+    let totalRam = 0.5;
     let maxVcpu = 1;
     let totalStorage = 10;
 
@@ -120,6 +187,110 @@
     ramInput.value = String(ramPreset);
     vcpuInput.value = String(Math.min(8, maxVcpu));
     storageInput.value = String(Math.min(200, Math.ceil(totalStorage / 10) * 10));
+  }
+
+  function renderCurveChart(matches, minRam) {
+    if (!curveCard || !curveSvgWrap || !curveLegend) return;
+    if (matches.length < 2) {
+      curveCard.hidden = true;
+      return;
+    }
+    curveCard.hidden = false;
+
+    const milestones = [2, 4, 8, 16, 32];
+    const xLabels = ["2 GB", "4 GB", "8 GB", "16 GB", "32 GB"];
+
+    const selected = [];
+    const seen = new Set();
+    const pick = (m) => {
+      if (!m || seen.has(m.provider.id) || selected.length >= 5) return;
+      seen.add(m.provider.id);
+      selected.push(m.provider);
+    };
+    pick(matches[0]);
+    pick(matches.find((m) => m.provider.id === "hetzner"));
+    pick(matches.find((m) => m.provider.id === "hostinger"));
+    pick(matches.find((m) => m.provider.id === "contabo"));
+    pick(matches.find((m) => m.provider.id === "vultr"));
+    pick(matches.find((m) => m.provider.id === "digitalocean"));
+    pick(matches.find((m) => m.provider.id === "railway"));
+    matches.forEach((m) => pick(m));
+
+    const series = selected.map((prov) => {
+      const pts = milestones.map((ram) => {
+        const qualifying = prov.plans
+          .filter((p) => p.ramGb >= ram)
+          .map((p) => p.priceMonthly)
+          .sort((a, b) => a - b);
+        return qualifying.length ? qualifying[0] : null;
+      });
+      return { prov, pts };
+    });
+
+    let maxVal = 20;
+    series.forEach((s) => s.pts.forEach((v) => { if (v !== null && v > maxVal) maxVal = v; }));
+    const yMax = Math.ceil(maxVal / 10) * 10;
+
+    const W = 640;
+    const H = 200;
+    const padL = 52;
+    const padR = 20;
+    const padT = 16;
+    const padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const xFor = (idx) => padL + (idx / (milestones.length - 1)) * plotW;
+    const yFor = (val) => padT + plotH - (val / yMax) * plotH;
+
+    let gridSvg = "";
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const val = Math.round((yMax / yTicks) * i);
+      const y = yFor(val);
+      gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e7e5e4" stroke-width="1" />`;
+      gridSvg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#71717a" font-family="ui-monospace,monospace">$${val}</text>`;
+    }
+
+    let xAxisSvg = "";
+    milestones.forEach((ms, i) => {
+      const x = xFor(i);
+      xAxisSvg += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#52525b" font-family="ui-monospace,monospace">${xLabels[i]}</text>`;
+    });
+
+    let markerSvg = "";
+    if (minRam >= 2 && minRam <= 32) {
+      let idxPos = 0;
+      for (let i = 0; i < milestones.length - 1; i++) {
+        if (minRam >= milestones[i] && minRam <= milestones[i + 1]) {
+          idxPos = i + (minRam - milestones[i]) / (milestones[i + 1] - milestones[i]);
+          break;
+        }
+      }
+      const mx = padL + (idxPos / (milestones.length - 1)) * plotW;
+      markerSvg = `<line x1="${mx.toFixed(1)}" y1="${padT}" x2="${mx.toFixed(1)}" y2="${padT + plotH}" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65" />`;
+    }
+
+    let linesSvg = "";
+    series.forEach(({ prov, pts }) => {
+      const coords = [];
+      pts.forEach((v, i) => {
+        if (v !== null) coords.push(`${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`);
+      });
+      if (coords.length >= 2) {
+        linesSvg += `<polyline fill="none" stroke="${prov.accent}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
+      }
+      pts.forEach((v, i) => {
+        if (v !== null) {
+          linesSvg += `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(v).toFixed(1)}" r="3.2" fill="${prov.accent}" stroke="#ffffff" stroke-width="1.2"><title>${prov.name} at ${xLabels[i]}: $${v.toFixed(2)}/mo</title></circle>`;
+        }
+      });
+    });
+
+    curveSvgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Monthly VPS cost scaling from 2 GB to 32 GB RAM">${gridSvg}${markerSvg}${linesSvg}${xAxisSvg}</svg>`;
+    curveLegend.innerHTML = series
+      .map(({ prov }) => `<span class="legend-item"><span class="legend-dot" style="background:${prov.accent}"></span>${prov.name}</span>`)
+      .join("");
   }
 
   function renderChips() {
@@ -139,6 +310,7 @@
         computeFromApps();
         renderChips();
         renderResults();
+        syncUrlState();
       });
       chipContainer.appendChild(btn);
     });
@@ -166,7 +338,7 @@
           </div>
           <div class="verdict-perk">${match.provider.perk || match.provider.bestFor}</div>
         </div>
-        <a class="${btnClass}" href="${match.aff.url}" target="_blank" rel="nofollow sponsored noopener noreferrer">${match.aff.ctaLabel}</a>
+        <a class="${btnClass}" href="${goHref(match)}" target="_blank" rel="nofollow sponsored noopener noreferrer">${match.aff.ctaLabel}</a>
       </div>
     `;
   }
@@ -180,6 +352,9 @@
     ramVal.textContent = `${minRam} GB`;
     vcpuVal.textContent = `${minVcpu} vCPU`;
     storageVal.textContent = `${minStorage} GB`;
+    ramInput.setAttribute("aria-valuetext", `${minRam} GB RAM`);
+    vcpuInput.setAttribute("aria-valuetext", `${minVcpu} vCPU`);
+    storageInput.setAttribute("aria-valuetext", `${minStorage} GB SSD`);
 
     const matches = [];
     catalog.providers.forEach((prov) => {
@@ -200,6 +375,7 @@
     });
 
     matches.sort((a, b) => a.plan.priceMonthly - b.plan.priceMonthly);
+    latestMatches = matches;
 
     const selectedApps = catalog.apps.filter((a) => selectedSlugs.has(a.slug));
     const appNames = selectedApps.length ? selectedApps.map((a) => a.name).join(" + ") : "Custom Stack";
@@ -243,6 +419,8 @@
       verdictEl.innerHTML = "";
     }
 
+    renderCurveChart(matches, minRam);
+
     if (matches.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No single plan matches those exact sliders. Try lowering storage or switching Hosting Type to All.</td></tr>`;
       return;
@@ -276,7 +454,7 @@
             <td style="font-size:0.82rem;color:var(--muted)">${m.provider.setupEffort || m.provider.type}</td>
             <td class="price">$${m.plan.priceMonthly.toFixed(2)}<span class="price-unit">/mo</span></td>
             <td>
-              <a class="btn-row" href="${m.aff.url}" target="_blank" rel="nofollow sponsored noopener noreferrer">${m.aff.ctaLabel}</a>
+              <a class="btn-row" href="${goHref(m)}" target="_blank" rel="nofollow sponsored noopener noreferrer">${m.aff.ctaLabel}</a>
             </td>
           </tr>
         `;
@@ -290,8 +468,52 @@
       typeSelect.value = val;
       typeButtons.forEach((b) => b.classList.toggle("active", b === btn));
       renderResults();
+      syncUrlState();
     });
   });
+
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener("click", () => {
+      syncUrlState();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          copyLinkBtn.textContent = "Copied";
+          copyLinkBtn.classList.add("copy-feedback");
+          setTimeout(() => {
+            copyLinkBtn.textContent = "Copy Link";
+            copyLinkBtn.classList.remove("copy-feedback");
+          }, 1800);
+        }).catch(() => {});
+      }
+    });
+  }
+
+  if (copyMdBtn) {
+    copyMdBtn.addEventListener("click", () => {
+      syncUrlState();
+      const rows = latestMatches.slice(0, 5).map(
+        (m) => `| ${m.provider.name} | ${m.plan.name} | ${m.plan.ramGb} GB / ${m.plan.vcpu} vCPU | $${m.plan.priceMonthly.toFixed(2)}/mo |`
+      );
+      const md = [
+        `### SelfHostCost Stack (${ramInput.value} GB RAM, ${vcpuInput.value} vCPU, ${storageInput.value} GB SSD)`,
+        `| Provider | Plan | Specs | Price |`,
+        `| :--- | :--- | :--- | ---: |`,
+        ...rows,
+        ``,
+        `Compare live: ${window.location.href}`,
+      ].join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(md).then(() => {
+          copyMdBtn.textContent = "Copied MD";
+          copyMdBtn.classList.add("copy-feedback");
+          setTimeout(() => {
+            copyMdBtn.textContent = "Copy MD";
+            copyMdBtn.classList.remove("copy-feedback");
+          }, 1800);
+        }).catch(() => {});
+      }
+    });
+  }
 
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
@@ -302,15 +524,24 @@
       computeFromApps();
       renderChips();
       renderResults();
+      syncUrlState();
     });
   }
 
   [ramInput, vcpuInput, storageInput, typeSelect].forEach((el) => {
-    el.addEventListener("input", renderResults);
-    el.addEventListener("change", renderResults);
+    el.addEventListener("input", () => {
+      renderResults();
+      syncUrlState();
+    });
+    el.addEventListener("change", () => {
+      renderResults();
+      syncUrlState();
+    });
   });
 
-  computeFromApps();
+  if (!applyUrlParams()) {
+    computeFromApps();
+  }
   renderChips();
   renderResults();
 })();

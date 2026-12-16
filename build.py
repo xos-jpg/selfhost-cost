@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Zero-dependency Static Site Generator for SelfHostCost.
-Builds clean static HTML, sitemap.xml, robots.txt, and Cloudflare _headers into dist/.
+Builds clean static HTML, sitemap.xml, robots.txt, 404.html, and Cloudflare _headers/_redirects into dist/.
 
 Cloudflare Pages settings:
   Build command: python3 build.py
@@ -18,6 +18,7 @@ import os
 import shutil
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -50,6 +51,75 @@ def esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
 
 
+def json_ld(payload: dict[str, Any]) -> str:
+    raw = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{raw}</script>'
+
+
+def breadcrumb_schema(items: list[tuple[str, str]]) -> str:
+    return json_ld(
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": idx,
+                    "name": name,
+                    "item": f"{SITE_URL}{path}",
+                }
+                for idx, (name, path) in enumerate(items, start=1)
+            ],
+        }
+    )
+
+
+def faq_schema_block(faqs: list[tuple[str, str]]) -> str:
+    return json_ld(
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": ans},
+                }
+                for q, ans in faqs
+            ],
+        }
+    )
+
+
+def render_faq_section(faqs: list[tuple[str, str]]) -> str:
+    items = "\n".join(
+        f"""<div class="faq-item">
+          <h3>{esc(q)}</h3>
+          <p>{esc(ans)}</p>
+        </div>"""
+        for q, ans in faqs
+    )
+    return f"""
+      <section class="faq-section">
+        <h2 class="section-title" style="margin-bottom:12px;">Frequently Asked Questions</h2>
+        <div class="faq-list">{items}</div>
+      </section>
+    """
+
+
+def render_related_section(title: str, links: list[tuple[str, str, str]]) -> str:
+    cards = "\n".join(
+        f'<a class="related-card" href="{esc(href)}"><strong>{esc(label)}</strong><span>{esc(meta)}</span></a>'
+        for label, meta, href in links
+    )
+    return f"""
+      <section class="related-section">
+        <h2 class="section-title">{esc(title)}</h2>
+        <div class="related-grid">{cards}</div>
+      </section>
+    """
+
+
 def load_data() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     providers = json.loads((DATA_DIR / "providers.json").read_text(encoding="utf-8"))
     apps = json.loads((DATA_DIR / "apps.json").read_text(encoding="utf-8"))
@@ -67,6 +137,7 @@ def render_layout(
     extra_head: str = "",
 ) -> str:
     canonical = f"{SITE_URL}{canonical_path}"
+    og_image = f"{SITE_URL}/assets/og-card.png"
     gsc_meta = (
         f'<meta name="google-site-verification" content="{esc(GOOGLE_SITE_VERIFICATION)}" />'
         if GOOGLE_SITE_VERIFICATION
@@ -88,10 +159,19 @@ def render_layout(
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}" />
   <link rel="canonical" href="{esc(canonical)}" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <meta property="og:site_name" content="{esc(SITE_NAME)}" />
   <meta property="og:title" content="{esc(title)}" />
   <meta property="og:description" content="{esc(description)}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{esc(canonical)}" />
+  <meta property="og:image" content="{esc(og_image)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{esc(title)}" />
+  <meta name="twitter:description" content="{esc(description)}" />
+  <meta name="twitter:image" content="{esc(og_image)}" />
   {gsc_meta}
   <link rel="stylesheet" href="/assets/styles.css" />
   {extra_head}
@@ -110,6 +190,7 @@ def render_layout(
         <a href="/#calculator"{nav_attr('/#calculator')}>Calculator</a>
         <a href="/#apps">App Guides</a>
         <a href="/#comparisons">Comparisons</a>
+        <a href="/about/"{nav_attr('/about/')}>About</a>
         <a href="/updates/"{nav_attr('/updates/')}>Updates</a>
         <a href="/disclosure/"{nav_attr('/disclosure/')}>Disclosure</a>
       </nav>
@@ -119,16 +200,26 @@ def render_layout(
     {body_html}
   </main>
   <footer class="site-footer">
-    <div class="container footer-row">
-      <div>
-        <strong>{SITE_NAME}</strong> &middot; Independent VPS &amp; Self-Hosting Cost Index &middot; Verified <span class="mono">{esc(last_verified)}</span><br />
-        Prices and specs are informational; always confirm final billing terms on the provider's official checkout page.
+    <div class="container">
+      <div class="footer-row">
+        <div>
+          <strong>{SITE_NAME}</strong> &middot; Independent VPS &amp; Self-Hosting Cost Index &middot; Verified <span class="mono">{esc(last_verified)}</span><br />
+          Prices and specs are informational; always confirm final billing terms on the provider's official checkout page.
+        </div>
+        <div class="footer-links">
+          <a href="/about/">About &amp; Methodology</a>
+          <a href="/contact/">Contact</a>
+          <a href="/updates/">Changelog</a>
+          <a href="/disclosure/">Affiliate Disclosure</a>
+          <a href="/privacy/">Privacy (No Cookies)</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </div>
       </div>
-      <div class="footer-links">
-        <a href="/updates/">Changelog</a>
-        <a href="/disclosure/">Affiliate Disclosure</a>
-        <a href="/privacy/">Privacy (No Cookies)</a>
-        <a href="/sitemap.xml">Sitemap</a>
+      <div class="network-strip" aria-label="Sister Cost Calculators">
+        <span class="network-label">Sister Calculators:</span>
+        <span class="network-current">SelfHostCost (VPS &amp; Cloud)</span>
+        <a href="https://creator-stack-cost.pages.dev/" target="_blank" rel="noopener">CreatorStackCost (Email &amp; Courses)</a>
+        <a href="https://voice-cost.pages.dev/" target="_blank" rel="noopener">VoiceCalc (AI Voice &amp; Video)</a>
       </div>
     </div>
   </footer>
@@ -164,10 +255,10 @@ def build_index(
     catalog_json = json.dumps(
         {"providers": providers, "apps": apps, "affiliates": affiliates},
         separators=(",", ":"),
-    )
+    ).replace("</", "<\\/")
 
     app_items = "\n".join(
-        f"""<a class="dir-item" href="/host/{esc(a['slug'])}/" data-search="{esc((a['name'] + ' ' + a['summary']).lower())}">
+        f"""<a class="dir-item" href="/host/{esc(a['slug'])}/" data-search="{esc((a['name'] + ' ' + a['summary'] + ' ' + a['category']).lower())}">
           <div>
             <div class="dir-item-title">Best VPS for {esc(a['name'])}</div>
             <div class="dir-item-desc">{esc(a['summary'])}</div>
@@ -177,7 +268,7 @@ def build_index(
         for a in apps
     )
 
-    pairs = list(itertools.combinations(providers, 2))[:12]
+    pairs = list(itertools.combinations(providers, 2))
     compare_items = "\n".join(
         f"""<a class="dir-item" href="/compare/{esc(a['id'])}-vs-{esc(b['id'])}/" data-search="{esc((a['name'] + ' vs ' + b['name'] + ' ' + a['bestFor'] + ' ' + b['bestFor']).lower())}">
           <div>
@@ -197,7 +288,7 @@ def build_index(
         for e in changelog.get("entries", [])[:3]
     )
 
-    schema = json.dumps(
+    schema = json_ld(
         {
             "@context": "https://schema.org",
             "@type": "WebApplication",
@@ -211,9 +302,9 @@ def build_index(
 
     body = f"""
     <section class="hero hero-compact">
-      <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(apps)} Tracked Apps</div>
+      <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(apps)} Tracked Apps &middot; {len(pairs)} Comparisons</div>
       <h1>Self-Hosting VPS &amp; Cloud Cost Calculator</h1>
-      <p>Select open-source apps like <strong>n8n, Coolify, Dokploy, Open WebUI, or Supabase</strong> to size RAM, vCPU, and SSD and compare the lowest-cost hosts.</p>
+      <p>Select open-source apps like <strong>n8n, Coolify, Dokploy, Open WebUI, Supabase, or Immich</strong> to size RAM, vCPU, and SSD and compare the lowest-cost hosts.</p>
     </section>
 
     <section class="section" id="calculator">
@@ -221,7 +312,11 @@ def build_index(
         <aside class="calc-panel" aria-label="Workload configuration">
           <div class="panel-head">
             <h2 class="panel-title">1. Your Stack</h2>
-            <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+            <div class="panel-actions">
+              <button type="button" class="reset-btn" id="copy-md">Copy MD</button>
+              <button type="button" class="reset-btn" id="copy-calc-link">Copy Link</button>
+              <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+            </div>
           </div>
           <p class="panel-sub">Select apps to auto-size RAM (+0.5 GB OS buffer), or tune sliders.</p>
           <div class="chip-grid" id="app-chips"></div>
@@ -256,8 +351,19 @@ def build_index(
         </aside>
 
         <div class="results-panel">
-          <div class="summary-strip" id="savings-banner">Calculating savings...</div>
+          <div class="summary-strip" id="savings-banner" aria-live="polite">Calculating savings...</div>
           <div class="verdict-grid" id="verdict-cards"></div>
+
+          <div class="curve-card" id="curve-card" aria-label="RAM scaling cost curve">
+            <div class="curve-head">
+              <div>
+                <h2 class="section-title">RAM Scaling Cost Curve</h2>
+                <span class="section-sub">Lowest qualifying monthly plan from 2 GB to 32 GB RAM</span>
+              </div>
+              <div class="curve-legend" id="curve-legend"></div>
+            </div>
+            <div class="curve-wrap" id="curve-svg-wrap"></div>
+          </div>
 
           <div class="section-header">
             <h2 class="section-title">Qualifying Plan Matrix</h2>
@@ -318,16 +424,17 @@ def build_index(
     """
     return render_layout(
         title=f"{SITE_NAME} — Cheapest VPS & Cloud Calculator for Self-Hosting (n8n, Coolify, Open WebUI)",
-        description="Compare the cheapest VPS and PaaS plans for self-hosting n8n, Coolify, Dokploy, Open WebUI, Supabase, and more. Auto-updated daily from public APIs.",
+        description="Compare the cheapest VPS and PaaS plans for self-hosting n8n, Coolify, Dokploy, Open WebUI, Supabase, Immich, and more. Auto-updated daily from public APIs.",
         canonical_path="/",
         body_html=body,
         last_verified=last_verified,
-        extra_head=f'<script type="application/ld+json">{schema}</script>',
+        extra_head=schema,
     )
 
 
 def build_app_page(
     app: dict[str, Any],
+    all_apps: list[dict[str, Any]],
     providers: list[dict[str, Any]],
     affiliates: dict[str, Any],
     last_verified: str,
@@ -342,11 +449,14 @@ def build_app_page(
     rows.sort(key=lambda x: x[0])
 
     lowest_price = rows[0][0] if rows else 0.0
+    winner_name = rows[0][1]["name"] if rows else "a Linux VPS"
+    winner_plan = rows[0][2]["name"] if rows else "4 GB plan"
     saas_ref = float(app.get("saasRefMonthly") or 0)
     saas_name = app.get("saasRefName") or "Managed Cloud"
+    annual_save = round((saas_ref - lowest_price) * 12) if (saas_ref > lowest_price and lowest_price > 0) else 0
+
     savings_html = ""
-    if saas_ref > lowest_price and lowest_price > 0:
-        annual_save = round((saas_ref - lowest_price) * 12)
+    if annual_save > 0:
         savings_html = f"""
         <div class="summary-strip">
           <div>
@@ -386,11 +496,43 @@ def build_app_page(
           <td class="num mono">{esc(plan['storageGb'])} GB / {esc(plan['bandwidthTb'])} TB</td>
           <td style="font-size:0.82rem;color:var(--muted)">{esc(prov.get('setupEffort') or prov['type'])}</td>
           <td class="price">${plan['priceMonthly']:.2f}<span class="price-unit">/mo</span></td>
-          <td><a class="btn-row" href="{esc(aff['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
+          <td><a class="btn-row" href="/go/{esc(prov['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
         </tr>"""
         for i, (_, prov, plan, aff) in enumerate(rows)
     )
 
+    faqs = [
+        (
+            f"How much RAM and CPU do I need to self-host {app['name']}?",
+            f"{app['name']} requires a minimum of {app['minRamGb']} GB RAM, but we recommend {app['recRamGb']} GB RAM, {app['minVcpu']} vCPU, and {app['minStorageGb']} GB SSD for reliable production operation.",
+        ),
+        (
+            f"What is the cheapest VPS for {app['name']} in 2026?",
+            f"At {app['recRamGb']} GB RAM, {winner_name} ({winner_plan}) currently starts at ${lowest_price:.2f}/mo, making it the lowest-cost qualifying host in our index.",
+        ),
+        (
+            f"How much does self-hosting {app['name']} save vs {saas_name}?",
+            f"Compared to {saas_name} (~${saas_ref:.0f}/mo), self-hosting {app['name']} from ${lowest_price:.2f}/mo saves roughly ${annual_save:,}/year."
+            if annual_save > 0
+            else f"Self-hosting {app['name']} gives you full data ownership and predictable flat monthly VPS billing starting at ${lowest_price:.2f}/mo.",
+        ),
+    ]
+
+    # Related links: 3 sibling apps + 3 top comparisons
+    siblings = [a for a in all_apps if a["slug"] != app["slug"]][:3]
+    top_ids = [prov["id"] for _, prov, _, _ in rows[:3]]
+    pair_links: list[tuple[str, str, str]] = []
+    for a_p, b_p in itertools.combinations(providers, 2):
+        if a_p["id"] in top_ids or b_p["id"] in top_ids:
+            pair_links.append((f"{a_p['name']} vs {b_p['name']}", "Head-to-head VPS pricing", f"/compare/{a_p['id']}-vs-{b_p['id']}/"))
+        if len(pair_links) >= 3:
+            break
+    related_links = [
+        (f"Best VPS for {s['name']}", f"{s['recRamGb']} GB RAM · {s['category']}", f"/host/{s['slug']}/")
+        for s in siblings
+    ] + pair_links
+
+    calc_qs = urlencode({"apps": app["slug"]})
     stars_str = f"{app['stars']:,} stars" if app.get("stars") else "Open Source"
     body = f"""
     <section class="hero">
@@ -404,6 +546,9 @@ def build_app_page(
       <div class="kicker">Latest Release: {esc(app['latestVersion'])} &middot; {esc(stars_str)}</div>
       <h1>Cheapest VPS to Self-Host {esc(app['name'])} (2026)</h1>
       <p>{esc(app['summary'])}</p>
+      <div class="hero-actions">
+        <a class="btn-secondary" href="/?{esc(calc_qs)}#calculator">Customize {esc(app['name'])} in Calculator &rarr;</a>
+      </div>
       <div class="stat-strip">
         <div class="stat-cell"><span class="stat-label">Minimum RAM</span><span class="stat-val">{esc(app['minRamGb'])} GB</span></div>
         <div class="stat-cell"><span class="stat-label">Recommended</span><span class="stat-val">{esc(app['recRamGb'])} GB / {esc(app['minVcpu'])} vCPU</span></div>
@@ -443,23 +588,29 @@ def build_app_page(
           <tbody>{tr_html}</tbody>
         </table>
       </div>
+      {render_faq_section(faqs)}
+      {render_related_section("Related Hosting Guides & Comparisons", related_links)}
       <p class="disclosure-note">
         <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
       </p>
     </section>
     """
+    extra = breadcrumb_schema([("Calculator", "/"), ("App Guides", "/#apps"), (app["name"], f"/host/{app['slug']}/")]) + faq_schema_block(faqs)
     return render_layout(
         title=f"Cheapest VPS for {app['name']} — Specs, Savings & Pricing ({SITE_NAME})",
         description=f"Compare the cheapest VPS and PaaS plans to self-host {app['name']} ({app['latestVersion']}). Recommended {app['recRamGb']} GB RAM, annual savings, and quickstart command.",
         canonical_path=f"/host/{app['slug']}/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=extra,
     )
 
 
 def build_compare_page(
     a: dict[str, Any],
     b: dict[str, Any],
+    providers: list[dict[str, Any]],
+    apps: list[dict[str, Any]],
     affiliates: dict[str, Any],
     last_verified: str,
 ) -> str:
@@ -471,12 +622,41 @@ def build_compare_page(
     val_a = min(p["priceMonthly"] / p["ramGb"] for p in a["plans"])
     val_b = min(p["priceMonthly"] / p["ramGb"] for p in b["plans"])
     cheaper_ram = a["name"] if val_a <= val_b else b["name"]
+    cheaper_entry = a["name"] if min_a <= min_b else b["name"]
+
+    faqs = [
+        (
+            f"Is {a['name']} or {b['name']} cheaper for self-hosting?",
+            f"{a['name']} starts at ${min_a:.2f}/mo (best rate ${val_a:.2f}/GB RAM), while {b['name']} starts at ${min_b:.2f}/mo (${val_b:.2f}/GB RAM). {cheaper_ram} delivers the lower cost per GB of RAM, and {cheaper_entry} has the lower entry price.",
+        ),
+        (
+            f"Which is easier to set up: {a['name']} or {b['name']}?",
+            f"{a['name']} uses {a.get('setupEffort') or a['type']} ({a['bestFor']}), whereas {b['name']} uses {b.get('setupEffort') or b['type']} ({b['bestFor']}).",
+        ),
+        (
+            f"Where are {a['name']} and {b['name']} datacenters located?",
+            f"{a['name']} operates in {a['regions']}. {b['name']} operates in {b['regions']}.",
+        ),
+    ]
 
     def plan_rows(prov: dict[str, Any]) -> str:
         return "\n".join(
             f"<tr><td class='mono'>{esc(p['name'])}</td><td class='num mono'>{esc(p['ramGb'])} GB</td><td class='num mono'>{esc(p['vcpu'])}</td><td class='num mono'>{esc(p['storageGb'])} GB</td><td class='price'>${p['priceMonthly']:.2f}</td></tr>"
             for p in prov["plans"]
         )
+
+    other_pairs: list[tuple[str, str, str]] = []
+    for p1, p2 in itertools.combinations(providers, 2):
+        if {p1["id"], p2["id"]} == {a["id"], b["id"]}:
+            continue
+        if a["id"] in (p1["id"], p2["id"]) or b["id"] in (p1["id"], p2["id"]):
+            other_pairs.append((f"{p1['name']} vs {p2['name']}", "VPS price comparison", f"/compare/{p1['id']}-vs-{p2['id']}/"))
+        if len(other_pairs) >= 4:
+            break
+    guide_links = [
+        (f"Best VPS for {ap['name']}", f"{ap['recRamGb']} GB RAM · {ap['category']}", f"/host/{ap['slug']}/")
+        for ap in apps[:2]
+    ]
 
     body = f"""
     <section class="hero">
@@ -490,6 +670,9 @@ def build_compare_page(
       <div class="kicker">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} for Self-Hosting</h1>
       <p>Side-by-side comparison of entry pricing, price per GB of RAM, setup effort, and regions. <strong>{esc(cheaper_ram)}</strong> currently delivers the lower price per GB of RAM.</p>
+      <div class="hero-actions">
+        <a class="btn-secondary" href="/?ram=4&amp;vcpu=2&amp;storage=40#calculator">Compare your exact RAM &amp; SSD in Calculator &rarr;</a>
+      </div>
     </section>
 
     <section class="section">
@@ -511,8 +694,8 @@ def build_compare_page(
             <tr><td><strong>Best Price / GB RAM</strong></td><td class="mono">${val_a:.2f}/GB</td><td class="mono">${val_b:.2f}/GB</td></tr>
             <tr>
               <td><strong>Official Plans</strong></td>
-              <td><a class="btn-row" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
-              <td><a class="btn-row" href="{esc(aff_b['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="/go/{esc(a['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="/go/{esc(b['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
             </tr>
           </tbody>
         </table>
@@ -546,17 +729,100 @@ def build_compare_page(
           <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in b['cons'])}</ul>
         </div>
       </div>
+
+      {render_faq_section(faqs)}
+      {render_related_section("Related Comparisons & App Guides", other_pairs + guide_links)}
+
       <p class="disclosure-note">
         <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
       </p>
     </section>
     """
+    extra = breadcrumb_schema([("Calculator", "/"), ("Comparisons", "/#comparisons"), (f"{a['name']} vs {b['name']}", f"/compare/{a['id']}-vs-{b['id']}/")]) + faq_schema_block(faqs)
     return render_layout(
         title=f"{a['name']} vs {b['name']} — Self-Hosting VPS Pricing & Specs ({SITE_NAME})",
         description=f"Compare {a['name']} (${min_a:.2f}/mo) vs {b['name']} (${min_b:.2f}/mo) for self-hosting Docker, n8n, Coolify, and AI apps.",
         canonical_path=f"/compare/{a['id']}-vs-{b['id']}/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=extra,
+    )
+
+
+def build_about_page(last_verified: str, provider_count: int, app_count: int) -> str:
+    body = f"""
+    <section class="hero">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>About &amp; Methodology</span>
+      </nav>
+      <h1>About {SITE_NAME} &amp; Sizing Methodology</h1>
+      <p>How we size RAM, vCPU, and SSD requirements across {app_count} open-source apps and rank {provider_count} VPS &amp; PaaS providers without pay-to-rank bias.</p>
+    </section>
+    <section class="section">
+      <div class="prose">
+        <h2>Why We Built This Index</h2>
+        <p>Self-hosting tools like n8n, Coolify, Open WebUI, and Immich can save hundreds to thousands of dollars a year over SaaS subscriptions, but picking the wrong VPS tier leads to OOM crashes or overpaying for unused capacity. <strong>{SITE_NAME}</strong> is an independent, static pricing index built to size real Docker stacks in seconds.</p>
+        <h2>Stack Sizing &amp; Ranking Formula</h2>
+        <ul>
+          <li><strong>OS + Docker Buffer:</strong> Selecting one or more apps adds a <code>0.5 GB RAM</code> and <code>10 GB SSD</code> baseline buffer for Linux, Docker Engine, and reverse proxy logs.</li>
+          <li><strong>Strict Qualification:</strong> A VPS plan only qualifies if its RAM, vCPU, and NVMe/SSD storage all meet or exceed your selected sliders.</li>
+          <li><strong>Objective Sorting:</strong> Qualifying plans are sorted strictly by lowest monthly cost. We include non-affiliate editorial benchmarks (such as Hetzner Cloud) so comparisons stay honest.</li>
+        </ul>
+        <h2>Automated Daily Verification</h2>
+        <ul>
+          <li><strong>GitHub Releases &amp; Public APIs:</strong> Our automated sync job polls official GitHub Releases for tracked apps and Akamai/Linode's public pricing API, logging verified updates on the <a href="/updates/">Changelog</a>.</li>
+          <li><strong>Spot a Pricing Change?</strong> Reach out via our <a href="/contact/">Contact &amp; Corrections</a> page.</li>
+        </ul>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"About & Methodology — {SITE_NAME}",
+        description=f"Independent VPS sizing methodology, Docker overhead assumptions, and editorial standards behind {SITE_NAME}.",
+        canonical_path="/about/",
+        body_html=body,
+        last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("About & Methodology", "/about/")]),
+    )
+
+
+def build_contact_page(last_verified: str) -> str:
+    body = f"""
+    <section class="hero">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Contact</span>
+      </nav>
+      <h1>Contact &amp; Pricing Corrections</h1>
+      <p>Report a VPS plan update, request a new self-hosted app guide, or inquire about cloud provider partnerships.</p>
+    </section>
+    <section class="section">
+      <div class="prose">
+        <h2>Pricing Updates &amp; App Requests</h2>
+        <p>Cloud providers periodically adjust entry RAM tiers, regional traffic caps, and intro promo rates. If you notice a discrepancy, please include:</p>
+        <ul>
+          <li>The provider name, plan ID, and region (e.g., EU vs. Singapore/US).</li>
+          <li>A link to the official public pricing page or release announcement.</li>
+        </ul>
+        <h2>How to Reach Us</h2>
+        <ul>
+          <li><strong>Email:</strong> <a href="mailto:tan.vincentchristian@gmail.com">tan.vincentchristian@gmail.com</a></li>
+          <li><strong>Response Window:</strong> Verified pricing corrections are typically published within 48 hours and logged on the <a href="/updates/">Changelog</a>.</li>
+          <li><strong>Editorial Policy:</strong> We do not accept paid placements or sponsored rankings. Read our <a href="/disclosure/">Affiliate Disclosure</a>.</li>
+        </ul>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"Contact & Corrections — {SITE_NAME}",
+        description=f"Contact {SITE_NAME} for VPS pricing corrections, self-hosted app requests, or cloud affiliate partnerships.",
+        canonical_path="/contact/",
+        body_html=body,
+        last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Contact", "/contact/")]),
     )
 
 
@@ -589,6 +855,7 @@ def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
         canonical_path="/updates/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Updates", "/updates/")]),
     )
 
 
@@ -621,6 +888,7 @@ def build_disclosure_page(last_verified: str) -> str:
         canonical_path="/disclosure/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Affiliate Disclosure", "/disclosure/")]),
     )
 
 
@@ -652,6 +920,30 @@ def build_privacy_page(last_verified: str) -> str:
         canonical_path="/privacy/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Privacy Policy", "/privacy/")]),
+    )
+
+
+def build_404_page(last_verified: str) -> str:
+    body = """
+    <section class="error-page">
+      <div class="kicker">404 &middot; Page Not Found</div>
+      <h1>That VPS guide or comparison moved</h1>
+      <p>Use the interactive calculator to size your self-hosted stack, or browse all tracked apps and provider comparisons.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" style="width:auto;" href="/#calculator">Open Calculator</a>
+        <a class="btn-secondary" href="/#apps">App Guides</a>
+        <a class="btn-secondary" href="/#comparisons">Comparisons</a>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"Page Not Found — {SITE_NAME}",
+        description=f"The requested page could not be found on {SITE_NAME}.",
+        canonical_path="/404.html",
+        body_html=body,
+        last_verified=last_verified,
+        extra_head='<meta name="robots" content="noindex" />',
     )
 
 
@@ -678,20 +970,24 @@ def main() -> int:
     for app in apps:
         path = f"/host/{app['slug']}/"
         urls.append(path)
-        write_page(f"host/{app['slug']}/index.html", build_app_page(app, providers, affiliates, last_verified))
+        write_page(f"host/{app['slug']}/index.html", build_app_page(app, apps, providers, affiliates, last_verified))
 
     for a, b in itertools.combinations(providers, 2):
         path = f"/compare/{a['id']}-vs-{b['id']}/"
         urls.append(path)
-        write_page(f"compare/{a['id']}-vs-{b['id']}/index.html", build_compare_page(a, b, affiliates, last_verified))
+        write_page(f"compare/{a['id']}-vs-{b['id']}/index.html", build_compare_page(a, b, providers, apps, affiliates, last_verified))
 
     for static_path, builder in [
+        ("/about/", build_about_page(last_verified, len(providers), len(apps))),
+        ("/contact/", build_contact_page(last_verified)),
         ("/updates/", build_updates_page(changelog, last_verified)),
         ("/disclosure/", build_disclosure_page(last_verified)),
         ("/privacy/", build_privacy_page(last_verified)),
     ]:
         urls.append(static_path)
         write_page(f"{static_path.strip('/')}/index.html", builder)
+
+    write_page("404.html", build_404_page(last_verified))
 
     sitemap_items = "\n".join(
         f"  <url><loc>{esc(SITE_URL + u)}</loc><lastmod>{esc(last_verified)}</lastmod></url>"
