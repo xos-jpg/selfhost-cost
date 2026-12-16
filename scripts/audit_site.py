@@ -265,9 +265,9 @@ def audit_live(site_url: str) -> tuple[list[str], list[str]]:
                 if resp.status >= 400:
                     errors.append(f"Affiliate target {key} ({dest}) returned HTTP {resp.status}")
         except urllib.error.HTTPError as exc:
-            if exc.code in (403, 429):
-                warnings.append(f"Affiliate target {key} returned WAF HTTP {exc.code} (ignored)")
-            elif exc.code in (404, 410) or exc.code >= 500:
+            if exc.code in (403, 429, 502, 503, 504):
+                warnings.append(f"Affiliate target {key} returned transient/WAF HTTP {exc.code} (ignored)")
+            elif exc.code in (404, 410, 500) or exc.code >= 505:
                 errors.append(f"Affiliate target {key} ({dest}) returned HTTP {exc.code}")
             else:
                 warnings.append(f"Affiliate target {key} returned HTTP {exc.code}")
