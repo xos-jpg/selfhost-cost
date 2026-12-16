@@ -400,9 +400,9 @@
       ],
       "pricingUrl": "https://railway.com/pricing",
       "lastHttpStatus": 200,
-      "priceTokenCount": 10,
+      "priceTokenCount": 8,
       "lastVerified": "2026-12-16",
-      "priceFingerprint": "d630f8467a67"
+      "priceFingerprint": "69949c7ad42f"
     }
   ]
 }
