@@ -1,6 +1,36 @@
 {
   "entries": [
     {
+      "date": "2026-12-19",
+      "type": "app_release",
+      "title": "n8n updated to n8n@3.6.8",
+      "details": "Detected new GitHub release for n8n-io/n8n (n8n@3.6.7 -> n8n@3.6.8)."
+    },
+    {
+      "date": "2026-12-19",
+      "type": "app_release",
+      "title": "Dokploy updated to v0.31.13",
+      "details": "Detected new GitHub release for Dokploy/dokploy (v0.31.12 -> v0.31.13)."
+    },
+    {
+      "date": "2026-12-19",
+      "type": "app_release",
+      "title": "Open WebUI updated to v0.14.3",
+      "details": "Detected new GitHub release for open-webui/open-webui (v0.14.2 -> v0.14.3)."
+    },
+    {
+      "date": "2026-12-19",
+      "type": "app_release",
+      "title": "Ghost CMS updated to v6.85.0",
+      "details": "Detected new GitHub release for TryGhost/Ghost (v6.84.2 -> v6.85.0)."
+    },
+    {
+      "date": "2026-12-19",
+      "type": "app_release",
+      "title": "Immich updated to v4.0.0",
+      "details": "Detected new GitHub release for immich-app/immich (v3.4.3 -> v4.0.0)."
+    },
+    {
       "date": "2026-12-18",
       "type": "app_release",
       "title": "n8n updated to n8n@3.6.7",
