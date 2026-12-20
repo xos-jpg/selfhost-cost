@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "date": "2026-12-20",
+      "type": "app_release",
+      "title": "Coolify updated to v4.7.13",
+      "details": "Detected new GitHub release for coollabsio/coolify (v4.7.12 -> v4.7.13)."
+    },
+    {
+      "date": "2026-12-20",
+      "type": "pricing_diff",
+      "title": "Railway pricing page tokens changed",
+      "details": "Detected updated public price tokens on https://railway.com/pricing (HTTP 200). Review plans if needed."
+    },
+    {
       "date": "2026-12-19",
       "type": "app_release",
       "title": "n8n updated to n8n@3.6.8",
