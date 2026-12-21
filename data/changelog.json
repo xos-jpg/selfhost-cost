@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-21",
+      "type": "app_release",
+      "title": "Outline updated to v1.14.0",
+      "details": "Detected new GitHub release for outline/outline (v1.13.0 -> v1.14.0)."
+    },
+    {
       "date": "2026-12-20",
       "type": "app_release",
       "title": "Coolify updated to v4.7.13",
@@ -293,12 +299,6 @@
       "type": "app_release",
       "title": "Uptime Kuma updated to 2.5.13",
       "details": "Detected new GitHub release for louislam/uptime-kuma (v1.x -> 2.5.13)."
-    },
-    {
-      "date": "2026-12-08",
-      "type": "launch",
-      "title": "Initial SelfHostCost catalog initialized",
-      "details": "Loaded 7 cloud providers and 10 high-intent self-hosted applications with automated GitHub Release and Linode public API syncing."
     }
   ]
 }

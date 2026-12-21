@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-20",
+  "lastVerified": "2026-12-21",
   "providers": [
     {
       "id": "hetzner",
@@ -352,7 +352,7 @@
       "pricingUrl": "https://www.digitalocean.com/pricing/droplets",
       "lastHttpStatus": 200,
       "priceTokenCount": 14,
-      "lastVerified": "2026-12-20",
+      "lastVerified": "2026-12-21",
       "priceFingerprint": "aecbf847474f"
     },
     {
@@ -401,7 +401,7 @@
       "pricingUrl": "https://railway.com/pricing",
       "lastHttpStatus": 200,
       "priceTokenCount": 10,
-      "lastVerified": "2026-12-20",
+      "lastVerified": "2026-12-21",
       "priceFingerprint": "d630f8467a67"
     }
   ]
