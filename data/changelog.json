@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-23",
+      "type": "app_release",
+      "title": "Ghost CMS updated to v6.85.1",
+      "details": "Detected new GitHub release for TryGhost/Ghost (v6.85.0 -> v6.85.1)."
+    },
+    {
       "date": "2026-12-22",
       "type": "app_release",
       "title": "n8n updated to n8n@3.7.4",
@@ -293,12 +299,6 @@
       "type": "app_release",
       "title": "Open WebUI updated to v0.13.5",
       "details": "Detected new GitHub release for open-webui/open-webui (v0.x -> v0.13.5)."
-    },
-    {
-      "date": "2026-12-07",
-      "type": "app_release",
-      "title": "Supabase Self-Hosted updated to v1.26.08",
-      "details": "Detected new GitHub release for supabase/supabase (v1.x -> v1.26.08)."
     }
   ]
 }
