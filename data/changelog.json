@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-24",
+      "type": "app_release",
+      "title": "n8n updated to n8n@3.7.6",
+      "details": "Detected new GitHub release for n8n-io/n8n (n8n@3.7.4 -> n8n@3.7.6)."
+    },
+    {
       "date": "2026-12-23",
       "type": "app_release",
       "title": "Ghost CMS updated to v6.85.1",
@@ -293,12 +299,6 @@
       "type": "app_release",
       "title": "Dokploy updated to v0.31.8",
       "details": "Detected new GitHub release for Dokploy/dokploy (v0.x -> v0.31.8)."
-    },
-    {
-      "date": "2026-12-07",
-      "type": "app_release",
-      "title": "Open WebUI updated to v0.13.5",
-      "details": "Detected new GitHub release for open-webui/open-webui (v0.x -> v0.13.5)."
     }
   ]
 }
