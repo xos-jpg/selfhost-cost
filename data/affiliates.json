@@ -3,50 +3,57 @@
   "hostinger": {
     "url": "https://www.hostinger.com/vps-hosting",
     "isAffiliate": false,
-    "ctaLabel": "Deploy 1-Click VPS →",
+    "ctaLabel": "Deploy 1-Click VPS \u2192",
     "signupPortal": "https://www.hostinger.com/affiliates",
     "tier": "Tier A (40%+ CPA, PayPal)"
   },
   "vultr": {
     "url": "https://www.vultr.com/?ref=9940900",
     "isAffiliate": true,
-    "ctaLabel": "Explore Vultr Plans →",
+    "ctaLabel": "Explore Vultr Plans \u2192",
     "signupPortal": "https://www.vultr.com/affiliate/",
     "tier": "Tier A (Up to $100 CPA, PayPal)"
   },
   "railway": {
     "url": "https://railway.com/?referralCode=pGru0h",
     "isAffiliate": true,
-    "ctaLabel": "Launch Zero-SSH →",
+    "ctaLabel": "Launch Zero-SSH \u2192",
     "signupPortal": "https://docs.railway.com/reference/affiliate-program",
     "tier": "Tier A (15% recurring 12 mo)"
   },
   "digitalocean": {
     "url": "https://www.digitalocean.com/pricing/droplets",
     "isAffiliate": false,
-    "ctaLabel": "View Droplets →",
+    "ctaLabel": "View Droplets \u2192",
     "signupPortal": "https://www.digitalocean.com/affiliates",
     "tier": "Tier B (10% recurring 12 mo via CJ/Impact)"
   },
   "linode": {
     "url": "https://www.linode.com/pricing/",
     "isAffiliate": false,
-    "ctaLabel": "View Linode Plans →",
+    "ctaLabel": "View Linode Plans \u2192",
     "signupPortal": "https://www.linode.com/affiliates/",
     "tier": "Tier B (Impact / CJ)"
   },
   "contabo": {
     "url": "https://contabo.com/en/vps/",
     "isAffiliate": false,
-    "ctaLabel": "Check Contabo RAM →",
+    "ctaLabel": "Check Contabo RAM \u2192",
     "signupPortal": "https://contabo.com/en/affiliate-program/",
     "tier": "Tier B (Impact / CJ)"
   },
   "hetzner": {
     "url": "https://www.hetzner.com/cloud/",
     "isAffiliate": false,
-    "ctaLabel": "Check Hetzner Cloud →",
+    "ctaLabel": "Check Hetzner Cloud \u2192",
     "signupPortal": "https://console.hetzner.cloud/",
     "tier": "Editorial Trust (Cloud credits)"
+  },
+  "render": {
+    "url": "https://render.com/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "View Render Plans \u2192",
+    "signupPortal": "https://render.com/pricing",
+    "tier": "Editorial Benchmark (Managed PaaS reference vs Railway & VPS)"
   }
 }

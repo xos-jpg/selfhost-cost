@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-28",
+      "type": "expansion",
+      "title": "Added Render Managed PaaS + 7 Head-to-Head Comparisons",
+      "details": "Added verified 2026 Render compute tiers ($25-$225/mo) and 7 new PaaS/VPS comparisons including Railway vs Render and Hetzner vs Render."
+    },
+    {
       "date": "2026-12-25",
       "type": "app_release",
       "title": "Dokploy updated to v0.32.0",

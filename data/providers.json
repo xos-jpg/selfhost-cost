@@ -403,6 +403,71 @@
       "priceTokenCount": 10,
       "lastVerified": "2026-12-27",
       "priceFingerprint": "d630f8467a67"
+    },
+    {
+      "id": "render",
+      "name": "Render",
+      "badge": "RN",
+      "accent": "#46e3b7",
+      "type": "Managed PaaS",
+      "setupEffort": "Zero-SSH PaaS",
+      "perk": "Git-push deploys \u2022 Managed Postgres \u2022 Zero Linux",
+      "billingModel": "Per-Second Compute + Workspace Plan",
+      "regions": "US (Oregon/Ohio/Virginia), EU (Frankfurt), Singapore",
+      "bestFor": "Managed Heroku-style Git deploys with predictable per-instance caps",
+      "pros": [
+        "Zero server maintenance with automatic HTTPS, previews, and Blueprints",
+        "Singapore and Frankfurt regions available alongside US datacenters",
+        "Integrated managed PostgreSQL and Redis add-ons"
+      ],
+      "cons": [
+        "Dramatically higher $/GB RAM than a VPS ($85/mo for 4 GB vs $4-$6 VPS)",
+        "Persistent SSD disks and outbound bandwidth past allowance cost extra"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "pricingUrl": "https://render.com/pricing",
+      "plans": [
+        {
+          "id": "standard-2gb",
+          "name": "Standard (1c-2g)",
+          "vcpu": 1,
+          "ramGb": 2,
+          "storageGb": 10,
+          "bandwidthTb": 0.1,
+          "priceMonthly": 25.0,
+          "note": "Managed PaaS"
+        },
+        {
+          "id": "pro-4gb",
+          "name": "Pro (2c-4g)",
+          "vcpu": 2,
+          "ramGb": 4,
+          "storageGb": 20,
+          "bandwidthTb": 0.1,
+          "priceMonthly": 85.0,
+          "note": "Managed PaaS"
+        },
+        {
+          "id": "pro-plus-8gb",
+          "name": "Pro Plus (4c-8g)",
+          "vcpu": 4,
+          "ramGb": 8,
+          "storageGb": 50,
+          "bandwidthTb": 0.1,
+          "priceMonthly": 175.0,
+          "note": "Managed PaaS"
+        },
+        {
+          "id": "pro-max-16gb",
+          "name": "Pro Max (4c-16g)",
+          "vcpu": 4,
+          "ramGb": 16,
+          "storageGb": 100,
+          "bandwidthTb": 0.1,
+          "priceMonthly": 225.0,
+          "note": "Managed PaaS"
+        }
+      ]
     }
   ]
 }
