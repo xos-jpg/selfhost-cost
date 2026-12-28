@@ -90,8 +90,10 @@
 
   const chipContainer = document.getElementById("app-chips");
   const ramInput = document.getElementById("min-ram");
+  const ramNumInput = document.getElementById("min-ram-num");
   const vcpuInput = document.getElementById("min-vcpu");
   const storageInput = document.getElementById("min-storage");
+  const backupsInput = document.getElementById("include-backups");
   const typeSelect = document.getElementById("provider-type");
   const typeButtons = document.querySelectorAll("[data-type-val]");
   const resetBtn = document.getElementById("reset-calc");
@@ -316,9 +318,10 @@
     });
   }
 
-  function renderVerdictCard(labelText, match, featured) {
+  function renderVerdictCard(labelText, match, featured, backupMult) {
     if (!match) return "";
     const btnClass = featured ? "btn-primary" : "btn-secondary";
+    const effPrice = match.plan.priceMonthly * backupMult;
     return `
       <div class="verdict-card${featured ? " featured" : ""}">
         <div>
@@ -331,10 +334,10 @@
                 <div class="prov-sub">${match.plan.name}</div>
               </div>
             </div>
-            <div class="verdict-price">$${match.plan.priceMonthly.toFixed(2)}<span>/mo</span></div>
+            <div class="verdict-price">$${effPrice.toFixed(2)}<span>/mo</span></div>
           </div>
           <div class="verdict-specs">
-            ${match.plan.ramGb} GB RAM &middot; ${match.plan.vcpu} vCPU &middot; ${match.plan.storageGb} GB SSD
+            ${match.plan.ramGb} GB RAM &middot; ${match.plan.vcpu} vCPU &middot; $${(effPrice / Math.max(1, match.plan.ramGb)).toFixed(2)}/GB
           </div>
           <div class="verdict-perk">${match.provider.perk || match.provider.bestFor}</div>
         </div>
@@ -348,7 +351,9 @@
     const minVcpu = Number(vcpuInput.value);
     const minStorage = Number(storageInput.value);
     const typeFilter = typeSelect.value;
+    const backupMult = backupsInput && backupsInput.checked ? 1.2 : 1.0;
 
+    if (ramNumInput && document.activeElement !== ramNumInput) ramNumInput.value = String(minRam);
     ramVal.textContent = `${minRam} GB`;
     vcpuVal.textContent = `${minVcpu} vCPU`;
     storageVal.textContent = `${minStorage} GB`;
@@ -380,13 +385,13 @@
     const selectedApps = catalog.apps.filter((a) => selectedSlugs.has(a.slug));
     const appNames = selectedApps.length ? selectedApps.map((a) => a.name).join(" + ") : "Custom Stack";
     const saasMonthly = selectedApps.reduce((sum, a) => sum + (Number(a.saasRefMonthly) || 0), 0);
-    const lowestMonthly = matches.length ? matches[0].plan.priceMonthly : 0;
+    const lowestMonthly = matches.length ? matches[0].plan.priceMonthly * backupMult : 0;
 
     if (saasMonthly > lowestMonthly && matches.length > 0) {
       const annualSavings = Math.round((saasMonthly - lowestMonthly) * 12);
       savingsEl.innerHTML = `
         <div>
-          <div class="summary-main"><strong>${appNames}</strong> &rarr; <span class="mono">${minRam} GB RAM / ${minVcpu} vCPU / ${minStorage} GB SSD</span></div>
+          <div class="summary-main"><strong>${appNames}</strong> &rarr; <span class="mono">${minRam} GB RAM / ${minVcpu} vCPU / ${minStorage} GB SSD${backupMult > 1 ? " (+20% backups)" : ""}</span></div>
           <div class="summary-sub">Managed SaaS equivalent (~$${saasMonthly}/mo) vs self-hosting from $${lowestMonthly.toFixed(2)}/mo</div>
         </div>
         <div class="savings-pill">Save ~$${annualSavings.toLocaleString()}/yr</div>
@@ -394,7 +399,7 @@
     } else {
       savingsEl.innerHTML = `
         <div>
-          <div class="summary-main"><strong>${appNames}</strong> &rarr; <span class="mono">${minRam} GB RAM / ${minVcpu} vCPU / ${minStorage} GB SSD</span></div>
+          <div class="summary-main"><strong>${appNames}</strong> &rarr; <span class="mono">${minRam} GB RAM / ${minVcpu} vCPU / ${minStorage} GB SSD${backupMult > 1 ? " (+20% backups)" : ""}</span></div>
           <div class="summary-sub">${matches.length} qualifying providers ranked by monthly price</div>
         </div>
       `;
@@ -406,12 +411,12 @@
       const paas = matches.find((m) => m.provider.type === "Managed PaaS");
 
       const picks = [
-        renderVerdictCard("Lowest Raw Cost", cheapest, true),
+        renderVerdictCard("Lowest Raw Cost", cheapest, true, backupMult),
         beginner && beginner.provider.id !== cheapest.provider.id
-          ? renderVerdictCard("Easiest 1-Click VPS", beginner, false)
+          ? renderVerdictCard("Easiest 1-Click VPS", beginner, false, backupMult)
           : "",
         paas && paas.provider.id !== cheapest.provider.id
-          ? renderVerdictCard("Zero-SSH Managed PaaS", paas, false)
+          ? renderVerdictCard("Zero-SSH Managed PaaS", paas, false, backupMult)
           : "",
       ].filter(Boolean);
       verdictEl.innerHTML = picks.join("");
@@ -428,6 +433,7 @@
 
     tbody.innerHTML = matches
       .map((m, idx) => {
+        const effPrice = m.plan.priceMonthly * backupMult;
         const badge =
           idx === 0
             ? `<span class="tag tag-best">Lowest Cost</span>`
@@ -439,7 +445,7 @@
         const noteTag = m.plan.note ? `<span class="tag">${m.plan.note}</span>` : "";
         return `
           <tr>
-            <td>
+            <td class="col-prov">
               <div class="prov-cell">
                 <span class="prov-badge" style="background:${m.provider.accent}">${m.provider.badge}</span>
                 <div>
@@ -448,11 +454,11 @@
                 </div>
               </div>
             </td>
-            <td class="mono">${m.plan.name}${noteTag}</td>
-            <td class="num mono">${m.plan.ramGb} GB / ${m.plan.vcpu} vCPU</td>
-            <td class="num mono">${m.plan.storageGb} GB / ${m.plan.bandwidthTb} TB</td>
-            <td style="font-size:0.82rem;color:var(--muted)">${m.provider.setupEffort || m.provider.type}</td>
-            <td class="price">$${m.plan.priceMonthly.toFixed(2)}<span class="price-unit">/mo</span></td>
+            <td class="mono td-plan">${m.plan.name}${noteTag}</td>
+            <td class="num mono">${m.plan.ramGb}G / ${m.plan.vcpu}c</td>
+            <td class="num mono">$${(effPrice / Math.max(1, m.plan.ramGb)).toFixed(2)}</td>
+            <td style="font-size:0.8rem;color:var(--muted)">${m.provider.setupEffort || m.provider.type}</td>
+            <td class="price">$${effPrice.toFixed(2)}<span class="price-unit">/mo</span></td>
             <td>
               <a class="btn-row" href="${goHref(m)}" target="_blank" rel="nofollow sponsored noopener noreferrer">${m.aff.ctaLabel}</a>
             </td>
@@ -526,6 +532,18 @@
       renderResults();
       syncUrlState();
     });
+  }
+
+  if (ramNumInput) {
+    ramNumInput.addEventListener("input", () => {
+      const n = Math.max(1, Math.min(32, Number(ramNumInput.value) || 4));
+      ramInput.value = String(n);
+      renderResults();
+      syncUrlState();
+    });
+  }
+  if (backupsInput) {
+    backupsInput.addEventListener("change", renderResults);
   }
 
   [ramInput, vcpuInput, storageInput, typeSelect].forEach((el) => {

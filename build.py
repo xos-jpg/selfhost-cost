@@ -288,6 +288,70 @@ def build_index(
         for e in changelog.get("entries", [])[:3]
     )
 
+    # SSR default stack (n8n: 4 GB RAM / 2 vCPU / 30 GB SSD) so Googlebot & no-JS see live pricing immediately
+    ssr_matches = []
+    for prov in providers:
+        pl = cheapest_plan_for(prov, 4, 2, 30)
+        if pl:
+            ssr_matches.append((pl["priceMonthly"], prov, pl, affiliates.get(prov["id"], {"url": "#", "ctaLabel": "View Plan →"})))
+    ssr_matches.sort(key=lambda x: x[0])
+    ssr_low = ssr_matches[0] if ssr_matches else None
+    n8n_saas = float(next((a.get("saasRefMonthly", 24) for a in apps if a["slug"] == "n8n"), 24))
+    ssr_save_yr = round((n8n_saas - ssr_low[0]) * 12) if (ssr_low and n8n_saas > ssr_low[0]) else 0
+    ssr_banner = (
+        f'<div><div class="summary-main"><strong>n8n</strong> &rarr; <span class="mono">4 GB RAM / 2 vCPU / 30 GB SSD</span></div>'
+        f'<div class="summary-sub">Managed SaaS (~${n8n_saas:.0f}/mo) vs self-hosting from ${ssr_low[0]:.2f}/mo</div></div>'
+        f'<div class="savings-pill">Save ~${ssr_save_yr:,}/yr</div>'
+        if ssr_low
+        else "Calculating savings..."
+    )
+    ssr_mobile_jump = (
+        f'<a class="mobile-jump" href="#results-anchor"><span>Cheapest: <strong>{esc(ssr_low[1]["name"])}</strong> ${ssr_low[0]:.2f}/mo</span><span class="mj-cta">Jump to Verdict &darr;</span></a>'
+        if ssr_low
+        else ""
+    )
+    ssr_rows_html = "\n".join(
+        f"""<tr>
+          <td class="col-prov">
+            <div class="prov-cell">
+              <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
+              <div>
+                <strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-accent">1-Click</span>' if prov.get('setupEffort') == '1-Click Template' else '')}
+                <div class="prov-sub">{esc(prov.get('perk') or prov['regions'])}</div>
+              </div>
+            </div>
+          </td>
+          <td class="mono td-plan">{esc(pl['name'])}</td>
+          <td class="num mono">{esc(pl['ramGb'])}G / {esc(pl['vcpu'])}c</td>
+          <td class="num mono">${(price / max(1, pl['ramGb'])):.2f}</td>
+          <td style="font-size:0.8rem;color:var(--muted)">{esc(prov.get('setupEffort') or prov['type'])}</td>
+          <td class="price">${price:.2f}<span class="price-unit">/mo</span></td>
+          <td><a class="btn-row" href="/go/{esc(prov['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
+        </tr>"""
+        for i, (price, prov, pl, aff) in enumerate(ssr_matches)
+    )
+
+    home_faqs = [
+        (
+            "What is the cheapest VPS to self-host n8n or Coolify in 2026?",
+            f"For a 4 GB RAM / 2 vCPU stack, {ssr_low[1]['name']} ({ssr_low[2]['name']}) starts at ${ssr_low[0]:.2f}/mo. Hostinger KVM offers beginner-friendly 1-click templates for n8n and Coolify, while Railway removes SSH setup entirely."
+            if ssr_low
+            else "Budget European VPS hosts start around $4–$6/mo for 4 GB RAM.",
+        ),
+        (
+            "How much RAM do Docker self-hosted apps actually need?",
+            "Add a 0.5 GB OS + Docker overhead buffer on top of your app requirements. Lightweight tools like Uptime Kuma or PocketBase run on 1–2 GB RAM, n8n and Coolify prefer 4 GB RAM, and AI/RAG stacks like Dify or Immich need 6–8+ GB RAM.",
+        ),
+        (
+            "Are automated VPS backups included in headline monthly prices?",
+            "Usually no. Most cloud hosts (DigitalOcean, Vultr, Linode, Hetzner) charge an extra ~20% of the base monthly droplet price for automated daily/weekly backups. Toggle 'Include Backups (+20%)' in our calculator to see true all-in bills.",
+        ),
+        (
+            "Should I choose a self-managed VPS or a Managed PaaS like Railway or Render?",
+            "Choose a VPS (Hetzner, Hostinger, Contabo, Vultr) for lowest cost per GB of RAM and predictable flat bills. Choose Railway or Render if you want zero Linux/SSH patching and instant Git-push deploys.",
+        ),
+    ]
+
     schema = json_ld(
         {
             "@context": "https://schema.org",
@@ -298,13 +362,14 @@ def build_index(
             "operatingSystem": "Web",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         }
-    )
+    ) + faq_schema_block(home_faqs)
 
     body = f"""
     <section class="hero hero-compact">
       <div class="kicker">Verified {esc(last_verified)} &middot; {len(providers)} Providers &middot; {len(apps)} Tracked Apps &middot; {len(pairs)} Comparisons</div>
       <h1>Self-Hosting VPS &amp; Cloud Cost Calculator</h1>
       <p>Select open-source apps like <strong>n8n, Coolify, Dokploy, Open WebUI, Supabase, or Immich</strong> to size RAM, vCPU, and SSD and compare the lowest-cost hosts.</p>
+      {ssr_mobile_jump}
     </section>
 
     <section class="section" id="calculator">
@@ -323,7 +388,7 @@ def build_index(
 
           <div class="controls-stack">
             <div class="control">
-              <label for="min-ram">Min RAM <span id="ram-val">4 GB</span></label>
+              <label for="min-ram">Min RAM <span class="num-input-wrap"><input id="min-ram-num" class="num-input" type="number" min="1" max="32" step="1" value="4" aria-label="Min RAM in GB" /><span id="ram-val" style="display:none">4 GB</span><small style="color:var(--muted)">GB</small></span></label>
               <input id="min-ram" type="range" min="1" max="32" step="1" value="4" />
             </div>
             <div class="control">
@@ -334,6 +399,10 @@ def build_index(
               <label for="min-storage">Min Storage <span id="storage-val">30 GB</span></label>
               <input id="min-storage" type="range" min="10" max="200" step="10" value="30" />
             </div>
+            <label class="check-row" for="include-backups">
+              <span>Include Auto-Backups (+20%)</span>
+              <input id="include-backups" type="checkbox" />
+            </label>
             <div class="control">
               <label for="provider-type">Hosting Type</label>
               <div class="segmented" role="group" aria-label="Hosting Type">
@@ -350,8 +419,8 @@ def build_index(
           </div>
         </aside>
 
-        <div class="results-panel">
-          <div class="summary-strip" id="savings-banner" aria-live="polite">Calculating savings...</div>
+        <div class="results-panel" id="results-anchor">
+          <div class="summary-strip" id="savings-banner" aria-live="polite">{ssr_banner}</div>
           <div class="verdict-grid" id="verdict-cards"></div>
 
           <div class="curve-card" id="curve-card" aria-label="RAM scaling cost curve">
@@ -375,14 +444,14 @@ def build_index(
                 <tr>
                   <th>Provider</th>
                   <th>Plan</th>
-                  <th class="num">RAM / CPU</th>
-                  <th class="num">Disk / Traffic</th>
+                  <th class="num">RAM/CPU</th>
+                  <th class="num">$/GB</th>
                   <th>Setup</th>
                   <th class="price">Est. Price</th>
                   <th>Action</th>
                 </tr>
               </thead>
-              <tbody id="results-body"></tbody>
+              <tbody id="results-body">{ssr_rows_html}</tbody>
             </table>
           </div>
           <p class="disclosure-note">
@@ -420,11 +489,13 @@ def build_index(
       <ul class="updates-list">{recent_updates}</ul>
     </section>
 
+    {render_faq_section(home_faqs)}
+
     <script id="catalog-data" type="application/json">{catalog_json}</script>
     """
     return render_layout(
-        title=f"{SITE_NAME} — Cheapest VPS & Cloud Calculator for Self-Hosting (n8n, Coolify, Open WebUI)",
-        description="Compare the cheapest VPS and PaaS plans for self-hosting n8n, Coolify, Dokploy, Open WebUI, Supabase, Immich, and more. Auto-updated daily from public APIs.",
+        title=f"VPS Cost Calculator: Self-Host from $4.35/mo (2026)",
+        description="Compare cheapest VPS & PaaS hosts for n8n, Coolify, Open WebUI, Supabase & Immich. Includes $/GB RAM, backup costs & live scaling curves.",
         canonical_path="/",
         body_html=body,
         last_verified=last_verified,
@@ -482,7 +553,7 @@ def build_app_page(
 
     tr_html = "\n".join(
         f"""<tr>
-          <td>
+          <td class="col-prov">
             <div class="prov-cell">
               <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
               <div>
@@ -491,10 +562,10 @@ def build_app_page(
               </div>
             </div>
           </td>
-          <td class="mono">{esc(plan['name'])}</td>
-          <td class="num mono">{esc(plan['ramGb'])} GB / {esc(plan['vcpu'])} vCPU</td>
-          <td class="num mono">{esc(plan['storageGb'])} GB / {esc(plan['bandwidthTb'])} TB</td>
-          <td style="font-size:0.82rem;color:var(--muted)">{esc(prov.get('setupEffort') or prov['type'])}</td>
+          <td class="mono td-plan">{esc(plan['name'])}</td>
+          <td class="num mono">{esc(plan['ramGb'])}G / {esc(plan['vcpu'])}c</td>
+          <td class="num mono">${(plan['priceMonthly'] / max(1, plan['ramGb'])):.2f}</td>
+          <td style="font-size:0.8rem;color:var(--muted)">{esc(prov.get('setupEffort') or prov['type'])}</td>
           <td class="price">${plan['priceMonthly']:.2f}<span class="price-unit">/mo</span></td>
           <td><a class="btn-row" href="/go/{esc(prov['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
         </tr>"""
@@ -578,8 +649,8 @@ def build_app_page(
             <tr>
               <th>Provider</th>
               <th>Plan</th>
-              <th class="num">RAM / CPU</th>
-              <th class="num">Disk / Traffic</th>
+              <th class="num">RAM/CPU</th>
+              <th class="num">$/GB</th>
               <th>Setup</th>
               <th class="price">Est. Price</th>
               <th>Action</th>
@@ -597,8 +668,8 @@ def build_app_page(
     """
     extra = breadcrumb_schema([("Calculator", "/"), ("App Guides", "/#apps"), (app["name"], f"/host/{app['slug']}/")]) + faq_schema_block(faqs)
     return render_layout(
-        title=f"Cheapest VPS for {app['name']} — Specs, Savings & Pricing ({SITE_NAME})",
-        description=f"Compare the cheapest VPS and PaaS plans to self-host {app['name']} ({app['latestVersion']}). Recommended {app['recRamGb']} GB RAM, annual savings, and quickstart command.",
+        title=f"Cheapest VPS for {app['name']} (${lowest_price:.2f}/mo, 2026)",
+        description=f"Self-host {app['name']} from ${lowest_price:.2f}/mo ({app['recRamGb']} GB RAM rec). Compare 8 hosts, annual SaaS savings & copy quickstart Docker command.",
         canonical_path=f"/host/{app['slug']}/",
         body_html=body,
         last_verified=last_verified,
@@ -670,6 +741,22 @@ def build_compare_page(
       <div class="kicker">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} for Self-Hosting</h1>
       <p>Side-by-side comparison of entry pricing, price per GB of RAM, setup effort, and regions. <strong>{esc(cheaper_ram)}</strong> currently delivers the lower price per GB of RAM.</p>
+      <div class="compare-verdict">
+        <div class="cv-card{' winner' if val_a <= val_b else ''}">
+          <div>
+            <div class="cv-head"><strong>{esc(a['name'])}{' <span class="tag tag-best">Better $/GB</span>' if val_a <= val_b else ''}</strong><span class="cv-price">${min_a:.2f}<small>/mo</small></span></div>
+            <div class="cv-meta">${val_a:.2f}/GB RAM &middot; {esc(a.get('setupEffort') or a['type'])}</div>
+          </div>
+          <a class="{'btn-primary' if val_a <= val_b else 'btn-secondary'}" href="/go/{esc(a['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a>
+        </div>
+        <div class="cv-card{' winner' if val_b < val_a else ''}">
+          <div>
+            <div class="cv-head"><strong>{esc(b['name'])}{' <span class="tag tag-best">Better $/GB</span>' if val_b < val_a else ''}</strong><span class="cv-price">${min_b:.2f}<small>/mo</small></span></div>
+            <div class="cv-meta">${val_b:.2f}/GB RAM &middot; {esc(b.get('setupEffort') or b['type'])}</div>
+          </div>
+          <a class="{'btn-primary' if val_b < val_a else 'btn-secondary'}" href="/go/{esc(b['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a>
+        </div>
+      </div>
       <div class="hero-actions">
         <a class="btn-secondary" href="/?ram=4&amp;vcpu=2&amp;storage=40#calculator">Compare your exact RAM &amp; SSD in Calculator &rarr;</a>
       </div>
@@ -740,8 +827,8 @@ def build_compare_page(
     """
     extra = breadcrumb_schema([("Calculator", "/"), ("Comparisons", "/#comparisons"), (f"{a['name']} vs {b['name']}", f"/compare/{a['id']}-vs-{b['id']}/")]) + faq_schema_block(faqs)
     return render_layout(
-        title=f"{a['name']} vs {b['name']} — Self-Hosting VPS Pricing & Specs ({SITE_NAME})",
-        description=f"Compare {a['name']} (${min_a:.2f}/mo) vs {b['name']} (${min_b:.2f}/mo) for self-hosting Docker, n8n, Coolify, and AI apps.",
+        title=f"{a['name']} vs {b['name']} (2026): ${min_a:.0f} vs ${min_b:.0f}/mo",
+        description=f"{a['name']} (${min_a:.2f}/mo, ${val_a:.2f}/GB) vs {b['name']} (${min_b:.2f}/mo, ${val_b:.2f}/GB) for Docker, n8n & self-hosting. Winner: {cheaper_ram}.",
         canonical_path=f"/compare/{a['id']}-vs-{b['id']}/",
         body_html=body,
         last_verified=last_verified,
@@ -997,6 +1084,7 @@ def main() -> int:
         "sitemap.xml",
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sitemap_items}\n</urlset>\n',
     )
+    write_page("5f22934a0bda8ddd5733aa6c3c9b6ed3.txt", "5f22934a0bda8ddd5733aa6c3c9b6ed3")
     write_page("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
     write_page(
         "_headers",
