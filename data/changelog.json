@@ -1,6 +1,30 @@
 {
   "entries": [
     {
+      "date": "2026-12-31",
+      "type": "app_release",
+      "title": "n8n updated to n8n@3.7.9",
+      "details": "Detected new GitHub release for n8n-io/n8n (n8n@3.7.7 -> n8n@3.7.9)."
+    },
+    {
+      "date": "2026-12-31",
+      "type": "app_release",
+      "title": "Dokploy updated to v0.32.2",
+      "details": "Detected new GitHub release for Dokploy/dokploy (v0.32.1 -> v0.32.2)."
+    },
+    {
+      "date": "2026-12-31",
+      "type": "app_release",
+      "title": "Uptime Kuma updated to 2.5.14",
+      "details": "Detected new GitHub release for louislam/uptime-kuma (2.5.13 -> 2.5.14)."
+    },
+    {
+      "date": "2026-12-31",
+      "type": "pricing_diff",
+      "title": "Render pricing page tokens changed",
+      "details": "Detected updated public price tokens on https://render.com/pricing (HTTP 200). Review plans if needed."
+    },
+    {
       "date": "2026-12-30",
       "type": "app_release",
       "title": "n8n updated to n8n@3.7.7",
@@ -275,30 +299,6 @@
       "type": "app_release",
       "title": "Dify updated to 1.21.0",
       "details": "Detected new GitHub release for langgenius/dify (1.20.0 -> 1.21.0)."
-    },
-    {
-      "date": "2026-12-10",
-      "type": "app_release",
-      "title": "n8n updated to n8n@3.5.6",
-      "details": "Detected new GitHub release for n8n-io/n8n (n8n@3.5.5 -> n8n@3.5.6)."
-    },
-    {
-      "date": "2026-12-10",
-      "type": "app_release",
-      "title": "Dokploy updated to v0.31.9",
-      "details": "Detected new GitHub release for Dokploy/dokploy (v0.31.8 -> v0.31.9)."
-    },
-    {
-      "date": "2026-12-10",
-      "type": "app_release",
-      "title": "Ghost CMS updated to v6.83.0",
-      "details": "Detected new GitHub release for TryGhost/Ghost (v6.82.0 -> v6.83.0)."
-    },
-    {
-      "date": "2026-12-09",
-      "type": "app_release",
-      "title": "n8n updated to n8n@3.5.5",
-      "details": "Detected new GitHub release for n8n-io/n8n (n8n@3.5.4 -> n8n@3.5.5)."
     }
   ]
 }
