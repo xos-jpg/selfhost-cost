@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2027-01-02",
+      "type": "pricing_diff",
+      "title": "Render pricing page tokens changed",
+      "details": "Detected updated public price tokens on https://render.com/pricing (HTTP 200). Review plans if needed."
+    },
+    {
       "date": "2027-01-01",
       "type": "app_release",
       "title": "Dokploy updated to v0.32.3",
@@ -293,12 +299,6 @@
       "type": "app_release",
       "title": "Coolify updated to v4.7.11",
       "details": "Detected new GitHub release for coollabsio/coolify (v4.7.10 -> v4.7.11)."
-    },
-    {
-      "date": "2026-12-12",
-      "type": "app_release",
-      "title": "Dokploy updated to v0.31.12",
-      "details": "Detected new GitHub release for Dokploy/dokploy (v0.31.11 -> v0.31.12)."
     }
   ]
 }
